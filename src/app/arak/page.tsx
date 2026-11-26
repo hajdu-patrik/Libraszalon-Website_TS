@@ -10,7 +10,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { pricesPage } from '@/content/pages/prices';
 import { prices } from '@/content/prices';
 import { pageSeo } from '@/content/seo';
-import { breadcrumbJsonLd, serviceCatalogJsonLd, webPageJsonLd } from '@/lib/jsonld';
+import { pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.prices);
@@ -52,9 +52,7 @@ export default function PricesPage() {
         </div>
       </Section>
 
-      <JsonLd data={serviceCatalogJsonLd()} />
-      <JsonLd data={webPageJsonLd('prices')} />
-      <JsonLd data={breadcrumbJsonLd('prices')} />
+      <JsonLd data={pageGraphJsonLd('prices', { trail: ['prices'], catalog: true })} />
     </>
   );
 }

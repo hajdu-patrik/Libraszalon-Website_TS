@@ -17,6 +17,22 @@ type ContactEntry = {
   wraps?: boolean;
 };
 
+/** The visible hours string with each clock time wrapped in <time>, so the opening hours
+ *  are machine-readable in the markup as well as in the JSON-LD. */
+const HOURS_LABEL = (
+  <span>
+    {site.openingHoursDisplay.split(/(\d{2}:\d{2})/).map((part, index) =>
+      index % 2 === 1 ? (
+        <time key={part} dateTime={part}>
+          {part}
+        </time>
+      ) : (
+        part
+      ),
+    )}
+  </span>
+);
+
 const ENTRIES: Record<ContactKey, ContactEntry> = {
   phone: { icon: Phone, label: <span dir="ltr">{site.phone}</span>, href: `tel:${site.phoneHref}` },
   email: { icon: Mail, label: <span className="break-all">{site.email}</span>, href: `mailto:${site.email}` },
@@ -27,7 +43,7 @@ const ENTRIES: Record<ContactKey, ContactEntry> = {
     hint: ui.mapsHint,
     wraps: true,
   },
-  hours: { icon: Clock, label: site.openingHoursDisplay },
+  hours: { icon: Clock, label: HOURS_LABEL },
   facebook: {
     icon: FacebookIcon,
     label: site.social.facebookLabel,

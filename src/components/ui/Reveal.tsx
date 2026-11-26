@@ -56,8 +56,10 @@ export function Reveal({
   const step = Math.min(index, MAX_STAGGER_STEPS);
 
   return (
+    /* REVEAL_BOOTSTRAP may have added data-revealed to this element before hydration. */
     <Tag
       ref={ref}
+      suppressHydrationWarning
       data-reveal={variant === 'up' ? '' : variant}
       style={step ? ({ '--reveal-index': step } as CSSProperties) : undefined}
       className={className}

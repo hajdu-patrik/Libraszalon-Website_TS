@@ -13,7 +13,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { contact } from '@/content/pages/contact';
 import { pageSeo } from '@/content/seo';
 import { booking } from '@/content/ui';
-import { breadcrumbJsonLd, webPageJsonLd } from '@/lib/jsonld';
+import { BUSINESS_NODE_ID, pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.contact);
@@ -95,9 +95,13 @@ export default function ContactPage() {
         </div>
       </Section>
 
-      <JsonLd data={webPageJsonLd('contact', 'ContactPage')} />
-
-      <JsonLd data={breadcrumbJsonLd('contact')} />
+      <JsonLd
+        data={pageGraphJsonLd('contact', {
+          type: 'ContactPage',
+          trail: ['contact'],
+          mainEntity: BUSINESS_NODE_ID,
+        })}
+      />
     </>
   );
 }

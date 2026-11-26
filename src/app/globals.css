@@ -58,13 +58,13 @@
     }
   }
 
+  /* Scale only, no opacity: the hero photo is the LCP element, and one that starts at
+     opacity 0 is not painted (or counted) until the fade is under way. */
   @keyframes hero-image {
     from {
-      opacity: 0;
       transform: scale(1.06);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }

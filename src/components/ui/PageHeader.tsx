@@ -6,16 +6,20 @@ type PageHeaderProps = {
   title: string;
   eyebrow?: string;
   background: ImageSlug;
+  /** False when another image on the page is the one to fetch first (the about page's
+   *  portrait): the header photo still loads eagerly but without the high priority. */
+  lcp?: boolean;
 };
 
-export function PageHeader({ title, eyebrow, background }: PageHeaderProps) {
+export function PageHeader({ title, eyebrow, background, lcp = true }: PageHeaderProps) {
   return (
     <header className="tone-dark relative isolate flex min-h-64 items-end overflow-hidden sm:min-h-88 lg:min-h-104">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <Picture
           slug={background}
           alt=""
-          priority
+          priority={lcp}
+          loading="eager"
           sizes="100vw"
           className="h-full w-full object-cover opacity-70"
         />

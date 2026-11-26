@@ -71,10 +71,11 @@ decide what the *browser* may reuse:
 
 | Path | `Cache-Control` | Why |
 | :--- | :--- | :--- |
-| `/_next/static/*`, `/images/*`, `/og/*` | `max-age=31536000, immutable` | `_next/static` is content-hashed; `/images` and `/og` are NOT hashed (slug + width), so a changed picture must get a new slug. |
+| `/_next/static/*`, `/images/*`, `/og/*` | `max-age=31536000, immutable` | All three are content-hashed: `_next/static` by Next, `/images/<slug>-<width>.<hash>.<ext>` and `/og/default.<hash>.jpg` by `scripts/optimize-images.ts` (`npm run assets` empties both folders and rewrites the hashes into `src/lib/images.manifest.json` and `src/lib/static-assets.json`), so a changed picture is always a new URL. |
 | `/favicon.ico`, `/icon*.png`, `/apple-icon.png` | `max-age=604800` | Rarely change; the HTML links the hashed `?icon.<hash>` URLs. |
 | `/manifest.webmanifest` | `max-age=86400` | Rarely changes, not hashed. |
-| everything else (HTML, RSC payloads, `sitemap.xml`, `robots.txt`) | `max-age=0, must-revalidate` | Always revalidated (a cheap 304 from the edge), so a deploy is live on the next request. |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` | `max-age=3600, stale-while-revalidate=86400` | Fetched by crawlers rather than browsers; an hour of reuse is plenty. `llms*.txt` are generated from `src/content/*` (`src/lib/llms.ts`) and served as `text/plain; charset=utf-8`. |
+| everything else (HTML, RSC payloads) | `max-age=0, must-revalidate` | Always revalidated (a cheap 304 from the edge), so a deploy is live on the next request. |
 
 ---
 

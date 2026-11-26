@@ -5,7 +5,11 @@ type PictureProps = {
   alt: string;
   sizes?: string;
   className?: string;
-  /** The page's LCP image: eager, high fetch priority, decoded synchronously. */
+  /** The page's LCP image: eager, high fetch priority, decoded off the main thread. There is
+   *  deliberately no <link rel="preload"> as well: in static HTML the preload scanner finds
+   *  the <img> at once (the measured load delay is ~0), a preload made through
+   *  ReactDOM.preload is replayed by the client whenever Next prefetches another route, and
+   *  a hand-written <link> produced "preloaded but not used" console warnings. */
   priority?: boolean;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
@@ -36,7 +40,7 @@ export function Picture({
         className={className}
         loading={loading ?? (priority ? 'eager' : 'lazy')}
         fetchPriority={fetchPriority ?? (priority ? 'high' : 'auto')}
-        decoding={priority ? 'sync' : 'async'}
+        decoding="async"
       />
     </picture>
   );

@@ -9,7 +9,7 @@ import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { firstMassage } from '@/content/pages/first-massage';
 import { pageSeo } from '@/content/seo';
-import { breadcrumbJsonLd, webPageJsonLd } from '@/lib/jsonld';
+import { pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.firstMassage);
@@ -67,9 +67,7 @@ export default function FirstMassagePage() {
         </ol>
       </Section>
 
-      <JsonLd data={webPageJsonLd('firstMassage')} />
-
-      <JsonLd data={breadcrumbJsonLd('prices', 'firstMassage')} />
+      <JsonLd data={pageGraphJsonLd('firstMassage', { trail: ['prices', 'firstMassage'] })} />
     </>
   );
 }
