@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ReviewCard } from '@/components/home/ReviewCard';
+import { ReviewCard, ReviewCardCopy } from '@/components/home/ReviewCard';
 import { IconButton } from '@/components/ui/IconButton';
 import type { Review } from '@/content/reviews';
 import { usePrefersReducedMotion } from '@/lib/hooks/useReducedMotion';
@@ -226,7 +226,7 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
               data-active={index === active || undefined}
               className={SLIDE_CLASS}
             >
-              <ReviewCard review={review} />
+              {duplicate ? <ReviewCardCopy review={review} /> : <ReviewCard review={review} />}
             </li>
           );
         })}

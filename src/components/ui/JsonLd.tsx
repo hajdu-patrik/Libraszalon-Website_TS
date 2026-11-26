@@ -1,7 +1,7 @@
-import type { JsonLdObject } from '@/lib/jsonld';
+import type { JsonLdGraph } from '@/lib/jsonld';
 
 type JsonLdProps = {
-  data: JsonLdObject;
+  data: JsonLdGraph;
 };
 
 export function JsonLd({ data }: Readonly<JsonLdProps>) {
@@ -9,7 +9,7 @@ export function JsonLd({ data }: Readonly<JsonLdProps>) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, String.raw`\u003c`),
+        __html: JSON.stringify(data).replace(/</g, '\\u003c'),
       }}
     />
   );

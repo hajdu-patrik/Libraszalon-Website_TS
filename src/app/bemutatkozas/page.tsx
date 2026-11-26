@@ -9,7 +9,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { about } from '@/content/pages/about';
 import { pageSeo } from '@/content/seo';
 import { site } from '@/content/site';
-import { breadcrumbJsonLd, webPageJsonLd } from '@/lib/jsonld';
+import { PERSON_NODE_ID, pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.about);
@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMetadata(pageSeo.about);
 export default function AboutPage() {
   return (
     <>
-      <PageHeader eyebrow={about.eyebrow} title={about.title} background="bg-about" />
+      <PageHeader eyebrow={about.eyebrow} title={about.title} background="bg-about" lcp={false} />
 
       <Section>
         <div className="split-gap grid items-start lg:grid-cols-[minmax(0,28rem)_1fr]">
@@ -25,6 +25,7 @@ export default function AboutPage() {
             <Picture
               slug="about-detail"
               alt={about.portraitAlt}
+              priority
               sizes="(min-width: 1024px) 28rem, min(100vw, 28rem)"
               className="card-interactive aspect-[4/5] w-full rounded-t-[12rem] rounded-b-3xl object-cover object-[50%_20%] lg:rounded-t-[14rem]"
             />
@@ -75,9 +76,9 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <JsonLd data={webPageJsonLd('about', 'AboutPage')} />
-
-      <JsonLd data={breadcrumbJsonLd('about')} />
+      <JsonLd
+        data={pageGraphJsonLd('about', { type: 'AboutPage', trail: ['about'], mainEntity: PERSON_NODE_ID })}
+      />
     </>
   );
 }

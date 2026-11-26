@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/((?!_next/static/|images/|og/|favicon[.]ico$|icon[.]png$|apple-icon[.]png$|icon-192[.]png$|icon-512[.]png$|manifest[.]webmanifest$).*)",
+      "source": "/((?!_next/static/|images/|og/|favicon[.]ico$|icon[.]png$|apple-icon[.]png$|icon-192[.]png$|icon-512[.]png$|manifest[.]webmanifest$|robots[.]txt$|sitemap[.]xml$|llms[.]txt$|llms-full[.]txt$).*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
@@ -51,6 +51,19 @@
       "source": "/(favicon[.]ico|icon[.]png|apple-icon[.]png|icon-192[.]png|icon-512[.]png)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800" }
+      ]
+    },
+    {
+      "source": "/(robots[.]txt|sitemap[.]xml)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(llms[.]txt|llms-full[.]txt)",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
       ]
     },
     {

@@ -17,7 +17,7 @@ export const pageSeo = {
     title: 'Főoldal',
     documentTitle: 'Libra Masszázs Szalon Budapest II. kerületében',
     description:
-      'Libra Masszázs Szalon Budapest II. kerületében. Klasszikus svédmasszázs, köpölyös fascia mobilizáció, nyirokdrenázs és reflexzóna talpmasszázs okleveles gyógymasszőrtől.',
+      'Libra Masszázs Szalon Budapest II. kerületében: svédmasszázs, köpölyös fascia mobilizáció, nyirokdrenázs és talpmasszázs okleveles gyógymasszőrtől.',
     priority: 1,
     lastModified: '2026-11-09',
   },
@@ -25,7 +25,7 @@ export const pageSeo = {
     path: '/bemutatkozas/',
     title: 'Bemutatkozás',
     description:
-      'Dévényi Krisztina vagyok, okleveles gyógymasszőr, a Libra Masszázs Szalon megálmodója. Svéd-, gyógy- és nyirokmasszőri képesítés, köpöly, kinesio-tape, triggerpont terápia és talpreflexológia.',
+      'Dévényi Krisztina vagyok, okleveles gyógymasszőr, a Libra Masszázs Szalon megálmodója. Svéd-, gyógy- és nyirokmasszőri képesítés, köpöly, talpreflexológia.',
     priority: 0.8,
     lastModified: '2026-10-27',
   },
@@ -41,7 +41,7 @@ export const pageSeo = {
     path: '/arak/elso-masszazs/',
     title: 'Az első masszázs alkalom',
     description:
-      'Az első alkalom mindig 90 perces: szóbeli állapotfelméréssel indul, majd diagnosztikai célú masszázzsal térképezzük fel a problémás területeket. Gyakorlati tanácsok a felkészüléshez.',
+      'Az első alkalom mindig 90 perces: állapotfelméréssel indul, majd diagnosztikai masszázzsal térképezzük fel a problémás területeket. Felkészülési tanácsok.',
     priority: 0.8,
     lastModified: '2026-11-06',
   },
@@ -49,7 +49,7 @@ export const pageSeo = {
     path: '/hazirend/',
     title: 'Házirend',
     description:
-      'A Libra Masszázs Szalon házirendje: érkezés, lemondás, fizetési lehetőségek, bérletek és utalványok érvényessége, higiéniai előírások. Foglalás előtt kérlek olvasd el.',
+      'A Libra Masszázs Szalon házirendje: érkezés, lemondás, fizetési lehetőségek, bérletek és utalványok érvényessége, higiénia. Foglalás előtt olvasd el.',
     priority: 0.7,
     lastModified: '2026-10-27',
   },
@@ -57,7 +57,7 @@ export const pageSeo = {
     path: '/kapcsolat/',
     title: 'Kapcsolat',
     description:
-      'Libra Masszázs Szalon, 1028 Budapest, Hidegkúti út 174. Időpontfoglalás telefonon: +36 30 853 2729. Ingyenes parkolás, a Templom utca (Kultúrkúria) buszmegállónál.',
+      'Libra Masszázs Szalon, 1028 Budapest, Hidegkúti út 174. Időpontfoglalás: +36 30 853 2729. Ingyenes parkolás, a Templom utca (Kultúrkúria) buszmegállónál.',
     priority: 0.9,
     lastModified: '2026-11-09',
   },

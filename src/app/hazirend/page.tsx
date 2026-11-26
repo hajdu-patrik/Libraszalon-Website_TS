@@ -9,7 +9,7 @@ import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { houseRules } from '@/content/pages/house-rules';
 import { pageSeo } from '@/content/seo';
-import { breadcrumbJsonLd, houseRulesFaqJsonLd, webPageJsonLd } from '@/lib/jsonld';
+import { pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.houseRules);
@@ -59,9 +59,7 @@ export default function HouseRulesPage() {
         </ol>
       </Section>
 
-      <JsonLd data={houseRulesFaqJsonLd()} />
-      <JsonLd data={webPageJsonLd('houseRules')} />
-      <JsonLd data={breadcrumbJsonLd('houseRules')} />
+      <JsonLd data={pageGraphJsonLd('houseRules', { type: 'FAQPage', trail: ['houseRules'] })} />
     </>
   );
 }

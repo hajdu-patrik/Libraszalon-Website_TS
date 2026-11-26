@@ -2,14 +2,17 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from '@/content/pages/not-found';
 import { pageSeo, type PageSeo } from '@/content/seo';
 import { site } from '@/content/site';
+import staticAssets from '@/lib/static-assets.json';
 
 export const THEME_COLOR = '#211d1c';
 
+/** The share image's file name carries a content hash (scripts/optimize-images.ts), because
+ *  /og/ is served immutable: a re-generated picture is a new URL, never a stale cache hit. */
 export const OG_IMAGE = {
-  url: `${site.url}/og/default.jpg`,
-  width: 1200,
-  height: 630,
-  alt: site.legalName,
+  url: `${site.url}${staticAssets.ogImage.path}`,
+  width: staticAssets.ogImage.width,
+  height: staticAssets.ogImage.height,
+  alt: `${site.legalName}, ${site.address.city}`,
   type: 'image/jpeg',
 } as const;
 
@@ -48,7 +51,7 @@ export function buildMetadata(page: PageSeo): Metadata {
       card: 'summary_large_image',
       title,
       description: page.description,
-      images: [OG_IMAGE.url],
+      images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt, width: OG_IMAGE.width, height: OG_IMAGE.height }],
     },
   };
 }
@@ -61,9 +64,15 @@ export const rootMetadata: Metadata = {
   authors: [{ name: site.owner }],
   creator: site.owner,
   publisher: site.legalName,
+  /* The preview limits sit on the generic robots tag as well as Googlebot's: Bing and the
+     other crawlers read "robots", and "max-image-preview:large" is what allows the large
+     image previews in results and AI answers. */
   robots: {
     index: true,
     follow: true,
+    'max-image-preview': 'large',
+    'max-snippet': -1,
+    'max-video-preview': -1,
     googleBot: {
       index: true,
       follow: true,
@@ -71,6 +80,13 @@ export const rootMetadata: Metadata = {
       'max-snippet': -1,
       'max-video-preview': -1,
     },
+  },
+  /* Legacy geo tags: ignored by Google, still read by Bing and some directories. */
+  other: {
+    'geo.region': 'HU-BU',
+    'geo.placename': site.address.city,
+    'geo.position': `${site.geo.latitude};${site.geo.longitude}`,
+    ICBM: `${site.geo.latitude}, ${site.geo.longitude}`,
   },
 };
 

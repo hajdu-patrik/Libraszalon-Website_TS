@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Hero } from '@/components/home/Hero';
 import { ReviewsCarousel } from '@/components/home/ReviewsCarousel';
 import { ServiceCard } from '@/components/home/ServiceCard';
+import { JsonLd } from '@/components/ui/JsonLd';
 import { BookingActions } from '@/components/ui/BookingActions';
 import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
@@ -12,6 +13,7 @@ import { pageSeo } from '@/content/seo';
 import { services } from '@/content/services';
 import { site } from '@/content/site';
 import { booking } from '@/content/ui';
+import { pageGraphJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata(pageSeo.home);
@@ -48,6 +50,8 @@ export default function HomePage() {
           <BookingActions className="mt-9 justify-center" />
         </Reveal>
       </Section>
+
+      <JsonLd data={pageGraphJsonLd('home')} />
     </>
   );
 }

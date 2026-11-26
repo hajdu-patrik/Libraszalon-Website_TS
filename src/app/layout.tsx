@@ -7,11 +7,10 @@ import { Header } from '@/components/layout/Header';
 import { IntroVeil } from '@/components/layout/IntroVeil';
 import { WelcomeModal } from '@/components/layout/WelcomeModal';
 import { BackToTop } from '@/components/ui/BackToTop';
-import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { ui } from '@/content/ui';
 import { INTRO_BOOTSTRAP } from '@/lib/intro';
-import { businessJsonLd, websiteJsonLd } from '@/lib/jsonld';
+import { REVEAL_BOOTSTRAP } from '@/lib/reveal';
 import { rootMetadata, rootViewport } from '@/lib/seo';
 import './globals.css';
 
@@ -81,8 +80,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <BackToTop />
         <WelcomeModal />
 
-        <JsonLd data={businessJsonLd()} />
-        <JsonLd data={websiteJsonLd()} />
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOTSTRAP }} />
 
         <Analytics />
         <SpeedInsights />
