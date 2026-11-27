@@ -1,0 +1,20 @@
+{
+  "preload": [
+    "/fonts/cormorant-garamond-latin.60468ae7.woff2",
+    "/fonts/source-sans-3-latin.8e9f0730.woff2"
+  ],
+  "deferred": [
+    {
+      "family": "Caveat",
+      "url": "/fonts/caveat-latin.28e59d91.woff2",
+      "weight": "400",
+      "unicodeRange": "U+20-7E, U+A0-FF, U+2000-206F, U+20AC, U+2122"
+    },
+    {
+      "family": "Caveat",
+      "url": "/fonts/caveat-hu.3d85f1f2.woff2",
+      "weight": "400",
+      "unicodeRange": "U+150-151, U+170-171"
+    }
+  ]
+}

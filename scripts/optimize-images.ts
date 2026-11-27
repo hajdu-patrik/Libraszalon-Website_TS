@@ -21,12 +21,14 @@ type RawAsset = {
   fixedWidth?: number;
   /** Stop the responsive set here when the slot is never wider. */
   maxWidth?: number;
+  /** Exact widths, for a slot too small for the standard set (the 77px header logo). */
+  widths?: number[];
   /** Section textures shown at 7% opacity, so they take far harder compression. */
   decorative?: boolean;
 };
 
 const RAW_ASSETS: RawAsset[] = [
-  { slug: 'logo', maxWidth: 320 },
+  { slug: 'logo', widths: [160, 320] },
   { slug: 'mark', fixedWidth: 512 },
   { slug: 'hero' },
   { slug: 'service-aromatherapy', maxWidth: 960 },
@@ -91,7 +93,7 @@ async function main() {
     const ceiling = Math.min(asset.maxWidth ?? Infinity, meta.width);
     const widths = asset.fixedWidth
       ? [Math.min(asset.fixedWidth, meta.width)]
-      : RESPONSIVE_WIDTHS.filter((width) => width <= ceiling);
+      : (asset.widths ?? RESPONSIVE_WIDTHS).filter((width) => width <= ceiling);
     if (widths.length === 0) widths.push(ceiling);
 
     const quality = QUALITY[asset.decorative ? 'decorative' : 'photo'];

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { GitHubIcon, LinkedInIcon } from '@/components/ui/BrandIcons';
 import { ContactList } from '@/components/ui/ContactList';
 import { CurrentYear } from '@/components/ui/CurrentYear';
@@ -20,12 +20,12 @@ export function Footer() {
       <div className="container-page pt-8 pb-4 sm:pt-10">
         <div className="grid gap-x-12 gap-y-4 md:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.4fr)]">
           <div>
-            <Link
+            <AppLink
               href={homeItem.href}
               className="inline-flex min-h-11 items-center font-heading text-2xl transition-colors hover:text-accent"
             >
               {site.legalName}
-            </Link>
+            </AppLink>
             <p className="text-subtle">
               {site.owner} · {site.ownerTitle}
             </p>
@@ -36,12 +36,12 @@ export function Footer() {
             <ul className="flex flex-wrap gap-x-5 md:grid md:grid-cols-2 md:gap-x-10">
               {[homeItem, ...navItems].map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <AppLink
                     href={item.href}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center text-subtle transition-colors hover:text-accent md:justify-start"
                   >
                     {item.label}
-                  </Link>
+                  </AppLink>
                 </li>
               ))}
             </ul>

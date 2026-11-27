@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Bus, SquareParking } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { ContactDetails } from '@/components/contact/ContactDetails';
 import { MapEmbed } from '@/components/contact/MapEmbed';
 import { BookingActions } from '@/components/ui/BookingActions';
@@ -37,12 +37,12 @@ export default function ContactPage() {
 
             <p className="prose-measure mt-6 text-subtle">
               {contact.booking.lead}
-              <Link
+              <AppLink
                 href={pageSeo.houseRules.path}
                 className="link-inline"
               >
                 {contact.booking.rulesLabel}
-              </Link>
+              </AppLink>
               {contact.booking.body}
             </p>
             <p className="prose-measure mt-5 text-subtle">{booking.callBody}</p>

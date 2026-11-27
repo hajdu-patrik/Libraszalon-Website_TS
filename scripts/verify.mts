@@ -181,8 +181,14 @@ async function quietVisit(context: BrowserContext) {
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     const step = window.innerHeight * 0.8;
+    // IntersectionObserver only samples positions at a rendering update, so each stop waits
+    // for two frames as well: on a busy CPU a bare timeout could fire before any frame had
+    // rendered at that position, and the elements there would never count as intersecting.
+    // (Inline, not a named helper: tsx would wrap a named function in a __name() call that
+    // does not exist inside the page.)
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       await new Promise((r) => setTimeout(r, 120));
     }
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import type { ComponentPropsWithoutRef } from 'react';
 import { ui } from '@/content/ui';
 
@@ -7,14 +7,14 @@ type SmartLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & { href: stri
 const NATIVE_SCHEME = /^(?:https?:|mailto:|tel:)/;
 const EXTERNAL = /^https?:/;
 
-/** Internal paths go through next/link; tel:, mailto: and other sites get a plain anchor,
+/** Internal paths go through AppLink (next/link); tel:, mailto: and other sites get a plain anchor,
  *  and other sites also open in a new tab with that announced to screen readers. */
 export function SmartLink({ href, children, ...rest }: SmartLinkProps) {
   if (!NATIVE_SCHEME.test(href)) {
     return (
-      <Link href={href} {...rest}>
+      <AppLink href={href} {...rest}>
         {children}
-      </Link>
+      </AppLink>
     );
   }
 

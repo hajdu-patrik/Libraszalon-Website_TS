@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ReviewCard, ReviewCardCopy } from '@/components/home/ReviewCard';
 import { IconButton } from '@/components/ui/IconButton';
 import type { Review } from '@/content/reviews';
@@ -19,6 +19,12 @@ const AUTO_ADVANCE_MS = 4000;
 /** Three copies of the list: the middle one is real, the outer two let the track scroll
  *  past either end and are swapped back for the middle one once scrolling settles. */
 const COPIES = 3;
+
+/** The outer copies are rendered only once the carousel is about this close to the
+ *  viewport: they are two thirds of the cards, and leaving them out of the server HTML keeps
+ *  the page lighter to download, parse and hydrate. Until then the real cards show alone,
+ *  with the first one centred, exactly as the looped track starts out. */
+const LOOP_ROOT_MARGIN = '100% 0px';
 
 /** Scroll-end fallback for browsers without the `scrollend` event. */
 const SETTLE_MS = 200;
@@ -54,10 +60,13 @@ function cardStep(track: HTMLElement): number {
 export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
   const count = reviews.length;
 
+  const regionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
-  const indexRef = useRef(0);
+  const indexRef = useRef(count);
   const glidingRef = useRef(false);
   const targetRef = useRef(0);
+  /** A control pressed before the copies existed: carried out once they are in. */
+  const pendingRef = useRef<1 | -1 | 0>(0);
   const reduced = usePrefersReducedMotion();
 
   const [active, setActive] = useState(count);
@@ -67,8 +76,29 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
   const [focusInside, setFocusInside] = useState(false);
   const [restarts, setRestarts] = useState(0);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+  const [looped, setLooped] = useState(false);
 
-  const autoAdvance = !reduced && !userPaused && !pointerOver && !touching && !focusInside;
+  /** Index of the first rendered card: before the copies exist, the real cards start the track. */
+  const offset = looped ? 0 : count;
+
+  const autoAdvance =
+    looped && !reduced && !userPaused && !pointerOver && !touching && !focusInside;
+
+  useEffect(() => {
+    const region = regionRef.current;
+    // Without IntersectionObserver the first press of a control (or focus) adds them.
+    if (looped || !region || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        // A transition, so the 40 extra cards render in time slices instead of one long
+        // task that would hold up scrolling and the page's other observers.
+        if (entries.some((entry) => entry.isIntersecting)) startTransition(() => setLooped(true));
+      },
+      { rootMargin: LOOP_ROOT_MARGIN },
+    );
+    io.observe(region);
+    return () => io.disconnect();
+  }, [looped]);
 
   const goTo = useCallback((index: number, behavior: ScrollBehavior) => {
     const track = trackRef.current;
@@ -105,9 +135,31 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
     [count, goTo, reduced],
   );
 
+  /** One press of Previous/Next: glide, restart the auto-advance timer, announce the card. */
+  const step = useCallback(
+    (direction: 1 | -1) => {
+      advance(direction);
+      setRestarts((value) => value + 1);
+
+      const position = ((indexRef.current % count) + count) % count;
+      const text = `${position + 1} / ${count}: ${reviews[position].author}`;
+      setAnnouncement((previous) => ({ id: (previous?.id ?? 0) + 1, text }));
+    },
+    [advance, count, reviews],
+  );
+
+  // Once the copies are in, keep the card that was centred (the first one, unless the
+  // visitor had already swiped the plain list) by re-centring it in the middle copy.
   useLayoutEffect(() => {
-    goTo(count, 'instant');
-  }, [count, goTo]);
+    if (looped) goTo(indexRef.current, 'instant');
+  }, [goTo, looped]);
+
+  useLayoutEffect(() => {
+    const direction = pendingRef.current;
+    if (!looped || !direction) return;
+    pendingRef.current = 0;
+    step(direction);
+  }, [looped, step]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -123,8 +175,9 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
 
       const trackBox = track.getBoundingClientRect();
       const first = track.children[0].getBoundingClientRect();
-      const offset = trackBox.left + trackBox.width / 2 - (first.left + first.width / 2);
-      const nearest = Math.min(track.children.length - 1, Math.max(0, Math.round(offset / step)));
+      const shift = trackBox.left + trackBox.width / 2 - (first.left + first.width / 2);
+      const nearest =
+        offset + Math.min(track.children.length - 1, Math.max(0, Math.round(shift / step)));
 
       setActive(nearest);
       if (!glidingRef.current) indexRef.current = nearest;
@@ -133,6 +186,7 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
     const settle = () => {
       glidingRef.current = false;
       measure();
+      if (!looped) return;
       const index = indexRef.current;
       if (index < count) goTo(index + count, 'instant');
       else if (index >= count * 2) goTo(index - count, 'instant');
@@ -162,7 +216,9 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
       }
     };
 
-    const resizeObserver = new ResizeObserver(() => goTo(indexRef.current, 'instant'));
+    const resizeObserver = new ResizeObserver(() => {
+      if (looped) goTo(indexRef.current, 'instant');
+    });
 
     track.addEventListener('scroll', onScroll, { passive: true });
     if (canScrollEnd) track.addEventListener('scrollend', settle);
@@ -175,7 +231,7 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
       track.removeEventListener('scrollend', settle);
       resizeObserver.disconnect();
     };
-  }, [count, goTo]);
+  }, [count, goTo, looped, offset]);
 
   useEffect(() => {
     if (!autoAdvance) return;
@@ -191,18 +247,19 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
   if (count === 0) return null;
 
   const goBy = (direction: 1 | -1) => {
-    advance(direction);
-    setRestarts((value) => value + 1);
-
-    const position = ((indexRef.current % count) + count) % count;
-    const text = `${position + 1} / ${count}: ${reviews[position].author}`;
-    setAnnouncement((previous) => ({ id: (previous?.id ?? 0) + 1, text }));
+    if (looped) {
+      step(direction);
+      return;
+    }
+    pendingRef.current = direction;
+    setLooped(true);
   };
 
-  const loop = Array.from({ length: COPIES }, () => reviews).flat();
+  const loop = looped ? Array.from({ length: COPIES }, () => reviews).flat() : reviews;
 
   return (
     <div
+      ref={regionRef}
       role="region"
       aria-label={ui.reviews.region}
       onPointerEnter={(event) => event.pointerType !== 'touch' && setPointerOver(true)}
@@ -210,13 +267,17 @@ export function ReviewsCarousel({ reviews }: Readonly<ReviewsCarouselProps>) {
       onTouchStart={() => setTouching(true)}
       onTouchEnd={() => setTouching(false)}
       onTouchCancel={() => setTouching(false)}
-      onFocus={(event) => setFocusInside(isKeyboardFocus(event.target))}
+      onFocus={(event) => {
+        setLooped(true);
+        setFocusInside(isKeyboardFocus(event.target));
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false);
       }}
     >
       <ul ref={trackRef} role="list" tabIndex={-1} className={TRACK_CLASS}>
-        {loop.map((review, index) => {
+        {loop.map((review, position) => {
+          const index = position + offset;
           const duplicate = index < count || index >= count * 2;
           return (
             <li

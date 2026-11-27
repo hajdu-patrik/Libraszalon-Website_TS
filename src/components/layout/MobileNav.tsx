@@ -1,7 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ContactList } from '@/components/ui/ContactList';
@@ -126,14 +126,14 @@ export function MobileNav() {
                 style={{ transitionDelay: `${80 + index * 45}ms` }}
                 className={ITEM_CLASS}
               >
-                <Link
+                <AppLink
                   href={item.href}
                   onClick={close}
                   aria-current={pathname === item.href ? 'page' : undefined}
                   className="flex min-h-15 items-center font-heading text-[1.75rem] transition-colors hover:text-gold aria-[current=page]:text-gold"
                 >
                   {item.label}
-                </Link>
+                </AppLink>
               </li>
             ))}
           </ul>

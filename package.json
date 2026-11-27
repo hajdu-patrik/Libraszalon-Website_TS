@@ -8,7 +8,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "verify": "tsx scripts/verify.mts",
-    "assets": "tsx scripts/optimize-images.ts"
+    "assets": "tsx scripts/optimize-images.ts",
+    "fonts": "tsx scripts/subset-fonts.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -28,6 +29,7 @@
     "eslint-config-next": "16.4.6",
     "playwright-core": "^1.65.1",
     "sharp": "^0.35.5",
+    "subset-font": "^2.9.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^6"
