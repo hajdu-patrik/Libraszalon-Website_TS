@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { usePathname } from 'next/navigation';
 import { navItems } from '@/content/nav';
 
@@ -13,7 +13,7 @@ export function NavLinks() {
         const active = pathname === item.href;
         return (
           <li key={item.href}>
-            <Link
+            <AppLink
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className="group relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold tracking-wide transition-colors hover:text-accent aria-[current=page]:text-accent"
@@ -25,7 +25,7 @@ export function NavLinks() {
                   active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                 }`}
               />
-            </Link>
+            </AppLink>
           </li>
         );
       })}

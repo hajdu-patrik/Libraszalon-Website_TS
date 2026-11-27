@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { FeaturedPriceCard, PriceCard } from '@/components/prices/PriceCard';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -31,7 +31,7 @@ export default function PricesPage() {
           <FeaturedPriceCard item={firstSession} />
 
           <Reveal className="mt-5 text-center sm:text-right">
-            <Link
+            <AppLink
               href={pageSeo.firstMassage.path}
               className="link-arrow group inline-flex min-h-11 items-center gap-2 text-ui"
             >
@@ -41,7 +41,7 @@ export default function PricesPage() {
                 className="size-[1.125rem] transition-transform duration-(--dur-quick) ease-smooth group-hover:translate-x-1"
                 strokeWidth={1.8}
               />
-            </Link>
+            </AppLink>
           </Reveal>
 
           <div className="mt-10 grid gap-grid sm:grid-cols-2 lg:grid-cols-3">

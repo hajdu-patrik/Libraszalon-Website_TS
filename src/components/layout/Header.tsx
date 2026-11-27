@@ -1,5 +1,5 @@
 import { Phone } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/ui/AppLink';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { NavLinks } from '@/components/layout/NavLinks';
 import { StickyHeader } from '@/components/layout/StickyHeader';
@@ -22,7 +22,7 @@ export function Header() {
 
       <div className="border-b border-transparent bg-surface/85 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-(--dur-base) ease-smooth in-data-scrolled:border-line in-data-scrolled:bg-surface/95 in-data-scrolled:shadow-header">
         <div className="container-page flex items-center justify-between gap-4 py-4 sm:py-3">
-          <Link
+          <AppLink
             href={homeItem.href}
             aria-label={`${site.legalName} — ${homeItem.label}`}
             className="flex min-h-11 shrink-0 items-center"
@@ -34,7 +34,7 @@ export function Header() {
               loading="eager"
               className="h-13 w-auto transition-[height] duration-(--dur-base) ease-smooth sm:h-14 in-data-scrolled:h-11 sm:in-data-scrolled:h-11"
             />
-          </Link>
+          </AppLink>
 
           <nav aria-label={ui.mainNav} className="hidden lg:block">
             <NavLinks />
