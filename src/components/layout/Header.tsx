@@ -13,7 +13,7 @@ import { ui } from '@/content/ui';
 export function Header() {
   return (
     <StickyHeader>
-      <div className="tone-dark hidden h-11 text-[0.8125rem] md:block">
+      <div className="tone-dark hidden h-11 text-[0.9375rem] md:block">
         <div className="container-page flex h-full items-center justify-between gap-6">
           <ContactList items={['phone', 'hours']} size="sm" className="flex items-center gap-6 text-subtle" />
           <ContactList items={['facebook']} size="sm" className="text-subtle" />

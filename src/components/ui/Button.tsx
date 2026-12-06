@@ -7,7 +7,7 @@ const BASE =
 /** `icon` sets the size of the SVG inside, so callers pass a bare icon. */
 const SIZES = {
   md: 'min-h-12 gap-2.5 px-6 py-3 text-ui sm:px-7 [&_svg]:size-[1.125rem]',
-  sm: 'min-h-11 gap-2 px-5 text-sm [&_svg]:size-4',
+  sm: 'min-h-11 gap-2 px-5 text-meta [&_svg]:size-4',
 } as const;
 
 /** `outline` uses currentColor at 55% opacity so it meets WCAG 1.4.11 (>= 3:1) on both

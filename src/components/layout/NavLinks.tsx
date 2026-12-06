@@ -16,7 +16,7 @@ export function NavLinks() {
             <AppLink
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className="group relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-semibold tracking-wide transition-colors hover:text-accent aria-[current=page]:text-accent"
+              className="group relative inline-flex min-h-11 items-center px-3 text-[1.0625rem] font-semibold tracking-wide transition-colors hover:text-accent aria-[current=page]:text-accent"
             >
               {item.label}
               <span

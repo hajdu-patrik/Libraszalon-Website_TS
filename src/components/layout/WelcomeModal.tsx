@@ -111,7 +111,7 @@ function NoticeDialog() {
           </IconChip>
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <h2 id={titleId} className="shrink-0 pr-12 text-h4 leading-tight font-medium text-ink sm:text-2xl">
+            <h2 id={titleId} className="shrink-0 pr-12 text-h3 leading-tight font-medium text-ink">
               {notice.title}
             </h2>
             <div

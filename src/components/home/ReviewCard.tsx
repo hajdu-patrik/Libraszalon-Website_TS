@@ -24,7 +24,7 @@ function ReviewAuthor({ review }: { review: Review }) {
         sizes="40px"
         className="size-10 shrink-0 opacity-70"
       />
-      <p className="min-w-0 truncate font-heading text-xl text-ink">{review.author}</p>
+      <p className="min-w-0 truncate font-heading text-2xl text-ink">{review.author}</p>
     </footer>
   );
 }
