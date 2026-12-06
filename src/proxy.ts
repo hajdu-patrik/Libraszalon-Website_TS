@@ -9,7 +9,9 @@ import { absoluteUrl } from '@/lib/seo';
  *  requests pass straight through to the statically prerendered HTML pages. */
 export function proxy(request: NextRequest) {
   if (!wantsMarkdown(request.method, request.headers.get('accept'))) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.headers.append('Vary', 'Accept');
+    return response;
   }
 
   const result = renderMarkdownPage(request.nextUrl.pathname);
