@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
-import { Bus, SquareParking } from 'lucide-react';
-import { AppLink } from '@/components/ui/AppLink';
+import { Bus, ExternalLink, SquareParking } from 'lucide-react';
 import { ContactDetails } from '@/components/contact/ContactDetails';
 import { MapEmbed } from '@/components/contact/MapEmbed';
+import { AppLink } from '@/components/ui/AppLink';
 import { BookingActions } from '@/components/ui/BookingActions';
-import { IconChip, InfoCard } from '@/components/ui/InfoCard';
+import { IconChip } from '@/components/ui/IconChip';
+import { InfoCard } from '@/components/ui/InfoCard';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { SmartLink } from '@/components/ui/SmartLink';
 import { contact } from '@/content/pages/contact';
 import { pageSeo } from '@/content/seo';
+import { site } from '@/content/site';
 import { booking } from '@/content/ui';
-import { BUSINESS_NODE_ID, pageGraphJsonLd } from '@/lib/jsonld';
+import { buildPageJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildMetadata(pageSeo.contact);
+export const metadata: Metadata = buildMetadata('contact');
 
 /** The content layer names the icon; only the page knows about lucide-react. */
 const DIRECTION_ICONS = { parking: SquareParking, transit: Bus } as const;
@@ -37,20 +40,17 @@ export default function ContactPage() {
 
             <p className="prose-measure mt-6 text-subtle">
               {contact.booking.lead}
-              <AppLink
-                href={pageSeo.houseRules.path}
-                className="link-inline"
-              >
+              <AppLink href={pageSeo.houseRules.path} className="link-inline">
                 {contact.booking.rulesLabel}
               </AppLink>
               {contact.booking.body}
             </p>
             <p className="prose-measure mt-5 text-subtle">{booking.callBody}</p>
 
-            <BookingActions className="mt-9" />
+            <BookingActions className="mt-8 sm:mt-9" />
           </Reveal>
 
-          <Reveal variant="right" index={1} className="lg:sticky lg:top-28">
+          <Reveal variant="right" index={1} className="lg:sticky lg:top-(--sticky-offset)">
             <ContactDetails />
           </Reveal>
         </div>
@@ -67,12 +67,19 @@ export default function ContactPage() {
           <SectionHeading eyebrow={contact.directions.eyebrow} title={contact.directions.heading} />
         </Reveal>
 
-        <div className="section-body grid gap-grid lg:grid-cols-2 lg:gap-16">
-          <Reveal variant="left" className="h-full">
+        <div className="section-body grid grid-cols-[minmax(0,1fr)] gap-grid lg:grid-cols-2 lg:gap-16">
+          <Reveal variant="left" className="flex h-full min-w-0 flex-col gap-3">
             <MapEmbed />
+            <SmartLink
+              href={site.social.googleMaps}
+              className="link-arrow inline-flex min-h-11 items-center gap-2 self-start text-meta"
+            >
+              {contact.map.openLabel}
+              <ExternalLink aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.8} />
+            </SmartLink>
           </Reveal>
 
-          <div className="grid gap-grid sm:grid-cols-2 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-grid">
             {contact.directions.items.map((item, index) => {
               const Icon = DIRECTION_ICONS[item.icon];
               return (
@@ -95,13 +102,7 @@ export default function ContactPage() {
         </div>
       </Section>
 
-      <JsonLd
-        data={pageGraphJsonLd('contact', {
-          type: 'ContactPage',
-          trail: ['contact'],
-          mainEntity: BUSINESS_NODE_ID,
-        })}
-      />
+      <JsonLd data={buildPageJsonLd('contact')} />
     </>
   );
 }

@@ -21,7 +21,7 @@ export function Header() {
       </div>
 
       <div className="border-b border-transparent bg-surface/85 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-(--dur-base) ease-smooth in-data-scrolled:border-line in-data-scrolled:bg-surface/95 in-data-scrolled:shadow-header">
-        <div className="container-page flex items-center justify-between gap-4 py-4 sm:py-3">
+        <div className="container-page flex items-center justify-between gap-4 py-2.5 sm:py-3">
           <AppLink
             href={homeItem.href}
             aria-label={`${site.legalName} — ${homeItem.label}`}
@@ -30,17 +30,17 @@ export function Header() {
             <Picture
               slug="logo"
               alt=""
-              sizes="77px"
+              sizes="(min-width: 640px) 77px, 60px"
               loading="eager"
-              className="h-13 w-auto transition-[height] duration-(--dur-base) ease-smooth sm:h-14 in-data-scrolled:h-11 sm:in-data-scrolled:h-11"
+              className="h-11 w-auto transition-[height] duration-(--dur-base) ease-smooth sm:h-14 in-data-scrolled:h-10 sm:in-data-scrolled:h-11"
             />
           </AppLink>
 
-          <nav aria-label={ui.mainNav} className="hidden lg:block">
+          <nav aria-label={ui.mainNav} className="hidden min-w-0 lg:block">
             <NavLinks />
           </nav>
 
-          <div className="hidden lg:block">
+          <div className="hidden shrink-0 lg:block">
             <Button
               href={`tel:${site.phoneHref}`}
               size="sm"

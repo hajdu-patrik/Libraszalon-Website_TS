@@ -5,21 +5,22 @@ export const site = {
   ownerTitle: 'okleveles gyógymasszőr',
   url: 'https://libraszalon.hu',
   locale: 'hu_HU',
+  bcp47: 'hu-HU',
   lang: 'hu',
+  languageName: 'magyar',
 
   tagline: '„A masszázs nem luxus. Az egészség és a boldogság alapfeltétele.”',
 
   email: 'libraszalon@gmail.com',
   phone: '+36 30 853 2729',
-
   phoneHref: '+36308532729',
 
   address: {
     street: 'Hidegkúti út 174',
     city: 'Budapest',
+    district: 'Budapest II. kerület',
     postalCode: '1028',
     country: 'HU',
-
     formatted: 'Budapest, Hidegkúti út 174, 1028',
   },
 
@@ -34,6 +35,11 @@ export const site = {
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     opens: '08:30',
     closes: '15:30',
+  },
+
+  payment: {
+    accepted: 'Készpénz, OTP SZÉP Kártya, azonnali átutalás',
+    summary: 'készpénz, OTP SZÉP Kártya (bérlet nem vásárolható vele), azonnali átutalás',
   },
 
   social: {

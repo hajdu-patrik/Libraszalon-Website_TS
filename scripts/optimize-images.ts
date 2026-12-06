@@ -5,51 +5,62 @@ import sharp from 'sharp';
 
 /**
  * Builds public/images (AVIF + WebP at every width), src/lib/images.manifest.json, the
- * favicons and the Open Graph image from the originals in assets/raw. The originals were
- * migrated from the former WordPress site and stay out of git; each is named <slug>.<ext>.
+ * favicons and the Open Graph image from the originals in assets/raw. The originals stay
+ * out of git; each is named <slug>.<ext>.
  *
  * public/images and public/og are served with a one-year immutable cache, so every file
- * name carries a short hash of its bytes ("hero-640.3f9a1c2b.avif"): a re-run that changes
- * a picture changes its URLs, and visitors never keep a stale copy. Both directories are
- * emptied first so superseded files do not pile up. The manifests are the only place that
- * knows the hashes; the code builds every URL from them (src/lib/images.ts, src/lib/seo.ts).
+ * name carries a short hash of its bytes ("hero-640.3f9a1c2b.avif"). Both directories are
+ * emptied first so superseded files do not pile up.
  */
+
+type ImagePreset = 'hero' | 'service' | 'about' | 'header' | 'texture' | 'avatar' | 'logo' | 'mark';
 
 type RawAsset = {
   slug: string;
-  /** Emit this single width only (logo mark, avatars). */
-  fixedWidth?: number;
-  /** Stop the responsive set here when the slot is never wider. */
-  maxWidth?: number;
-  /** Exact widths, for a slot too small for the standard set (the 77px header logo). */
-  widths?: number[];
-  /** Section textures shown at 7% opacity, so they take far harder compression. */
-  decorative?: boolean;
+  preset: ImagePreset;
 };
 
-const RAW_ASSETS: RawAsset[] = [
-  { slug: 'logo', widths: [160, 320] },
-  { slug: 'mark', fixedWidth: 512 },
-  { slug: 'hero' },
-  { slug: 'service-aromatherapy', maxWidth: 960 },
-  { slug: 'service-swedish', maxWidth: 960 },
-  { slug: 'service-cupping', maxWidth: 960 },
-  { slug: 'service-voucher', maxWidth: 960 },
-  { slug: 'service-lymphatic', maxWidth: 960 },
-  { slug: 'service-reflexology', maxWidth: 960 },
-  { slug: 'avatar-male', fixedWidth: 128 },
-  { slug: 'avatar-female', fixedWidth: 128 },
-  { slug: 'about-portrait', maxWidth: 1280 },
-  { slug: 'about-room', maxWidth: 1280 },
-  { slug: 'about-detail', maxWidth: 1280 },
-  { slug: 'bg-home', decorative: true },
-  { slug: 'bg-about', decorative: true },
-  { slug: 'bg-prices', decorative: true },
-  { slug: 'bg-prices-alt', decorative: true },
-  { slug: 'bg-first-massage', decorative: true },
-];
+type QualityTier = 'photo' | 'header' | 'texture';
 
-const RESPONSIVE_WIDTHS = [320, 640, 960, 1280, 1920];
+type PresetConfig = {
+  quality: QualityTier;
+  widths?: readonly number[];
+  fixedWidth?: number;
+  maxWidth?: number;
+};
+
+const RESPONSIVE_WIDTHS = [320, 640, 960, 1280, 1920] as const;
+
+const PRESETS: Record<ImagePreset, PresetConfig> = {
+  hero: { quality: 'photo' },
+  service: { quality: 'photo', maxWidth: 960 },
+  about: { quality: 'photo', maxWidth: 1280 },
+  header: { quality: 'header' },
+  texture: { quality: 'texture', maxWidth: 1280 },
+  avatar: { quality: 'photo', fixedWidth: 128 },
+  logo: { quality: 'photo', widths: [160, 320] },
+  mark: { quality: 'photo', widths: [192, 384] },
+};
+
+const RAW_ASSETS: readonly RawAsset[] = [
+  { slug: 'logo', preset: 'logo' },
+  { slug: 'mark', preset: 'mark' },
+  { slug: 'hero', preset: 'hero' },
+  { slug: 'service-aromatherapy', preset: 'header' },
+  { slug: 'service-swedish', preset: 'service' },
+  { slug: 'service-cupping', preset: 'service' },
+  { slug: 'service-lymphatic', preset: 'service' },
+  { slug: 'service-reflexology', preset: 'service' },
+  { slug: 'avatar-male', preset: 'avatar' },
+  { slug: 'avatar-female', preset: 'avatar' },
+  { slug: 'about-room', preset: 'about' },
+  { slug: 'about-detail', preset: 'about' },
+  { slug: 'bg-home', preset: 'texture' },
+  { slug: 'bg-about', preset: 'header' },
+  { slug: 'bg-prices', preset: 'header' },
+  { slug: 'bg-prices-alt', preset: 'header' },
+  { slug: 'bg-first-massage', preset: 'header' },
+];
 
 const RAW_DIR = 'assets/raw';
 const OUT_DIR = 'public/images';
@@ -59,10 +70,11 @@ const STATIC_MANIFEST_PATH = 'src/lib/static-assets.json';
 
 const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const QUALITY = {
+const QUALITY: Record<QualityTier, { avif: { quality: number; effort: number }; webp: { quality: number; effort: number } }> = {
   photo: { avif: { quality: 55, effort: 6 }, webp: { quality: 78, effort: 5 } },
-  decorative: { avif: { quality: 32, effort: 6 }, webp: { quality: 55, effort: 5 } },
-} as const;
+  header: { avif: { quality: 46, effort: 6 }, webp: { quality: 70, effort: 5 } },
+  texture: { avif: { quality: 32, effort: 6 }, webp: { quality: 55, effort: 5 } },
+};
 
 type ManifestEntry = { width: number; height: number; widths: number[]; hash: string };
 
@@ -70,6 +82,14 @@ function shortHash(buffers: Buffer[]): string {
   const hash = createHash('sha256');
   for (const buffer of buffers) hash.update(buffer);
   return hash.digest('hex').slice(0, 8);
+}
+
+function resolveWidths(config: PresetConfig, sourceWidth: number): number[] {
+  const ceiling = Math.min(config.maxWidth ?? Infinity, sourceWidth);
+  if (config.fixedWidth) return [Math.min(config.fixedWidth, sourceWidth)];
+
+  const candidates = (config.widths ?? RESPONSIVE_WIDTHS).filter((width) => width <= ceiling);
+  return candidates.length > 0 ? [...candidates] : [ceiling];
 }
 
 async function main() {
@@ -90,13 +110,9 @@ async function main() {
     const meta = await sharp(input).metadata();
     if (!meta.width || !meta.height) throw new Error(`Unreadable dimensions for ${input}`);
 
-    const ceiling = Math.min(asset.maxWidth ?? Infinity, meta.width);
-    const widths = asset.fixedWidth
-      ? [Math.min(asset.fixedWidth, meta.width)]
-      : (asset.widths ?? RESPONSIVE_WIDTHS).filter((width) => width <= ceiling);
-    if (widths.length === 0) widths.push(ceiling);
-
-    const quality = QUALITY[asset.decorative ? 'decorative' : 'photo'];
+    const config = PRESETS[asset.preset];
+    const widths = resolveWidths(config, meta.width);
+    const quality = QUALITY[config.quality];
 
     const encoded: { width: number; format: 'avif' | 'webp'; data: Buffer }[] = [];
     for (const width of widths) {
@@ -107,8 +123,6 @@ async function main() {
       }
     }
 
-    // One hash per slug, over every variant: any change to the picture, its widths or the
-    // encoder settings renames the whole set, so srcset candidates never mix generations.
     const hash = shortHash(encoded.map(({ data }) => data));
     for (const { width, format, data } of encoded) {
       await writeFile(join(OUT_DIR, `${asset.slug}-${width}.${hash}.${format}`), data);
@@ -132,9 +146,6 @@ async function main() {
   console.log(`\n${Object.keys(manifest).length} assets, ${(bytes / 1024 / 1024).toFixed(2)} MB emitted.`);
 }
 
-/** The icons keep stable URLs (Next serves src/app/*icon.png with its own content hash in
- *  the query string; icon-192/512 are what the web manifest points at) and a short cache
- *  in vercel.json instead of an immutable one. */
 async function buildIcons() {
   const base = sharp(join(RAW_DIR, 'mark.png')).flatten({ background: '#ffffff' });
   const targets: [number, string][] = [

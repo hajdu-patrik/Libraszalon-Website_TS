@@ -9,7 +9,7 @@ export function FeaturedPriceCard({ item }: { item: PriceItem }) {
       className="tone-dark relative overflow-hidden rounded-2xl p-card shadow-lift sm:p-10"
     >
       <GoldSignature className="absolute inset-x-0 top-0" />
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
         <div className="min-w-0">
           <p className="eyebrow">{item.duration}</p>
           <h3 className="mt-3 text-h3">{item.title}</h3>
@@ -17,7 +17,9 @@ export function FeaturedPriceCard({ item }: { item: PriceItem }) {
             <p className="mt-3 max-w-md text-ui whitespace-pre-line text-subtle">{item.note}</p>
           )}
         </div>
-        <p className="shrink-0 font-heading text-price font-semibold text-accent">{item.price}</p>
+        <p className="shrink-0 font-heading text-price font-semibold tabular-nums text-accent">
+          {item.price}
+        </p>
       </div>
     </Reveal>
   );
@@ -44,7 +46,7 @@ export function PriceCard({ item, index }: PriceCardProps) {
           aria-hidden="true"
           className="block h-px w-full bg-line transition-colors duration-(--dur-base) ease-smooth group-hover:bg-gold/40"
         />
-        <p className="mt-5 font-heading text-price font-semibold">{item.price}</p>
+        <p className="mt-5 font-heading text-price font-semibold tabular-nums">{item.price}</p>
       </div>
     </Reveal>
   );

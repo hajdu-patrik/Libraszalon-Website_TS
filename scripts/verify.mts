@@ -1,30 +1,33 @@
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { extname, join, resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
 import { navItems } from '../src/content/nav.ts';
 import { noticeStorageKey } from '../src/content/notice.ts';
+import { allPageSeo } from '../src/content/seo.ts';
 import { INTRO_STORAGE_KEY } from '../src/lib/intro.ts';
+import { documentTitle } from '../src/lib/seo.ts';
+import staticAssets from '../src/lib/static-assets.json' with { type: 'json' };
 
 /**
- * Release gate for the static export in out/: serves it with the production headers from
- * vercel.json (so the CSP is enforced exactly as on Vercel) and checks every page for
+ * Release gate for the production build: runs `next start` (with full next.config.ts
+ * headers, redirects, and src/proxy.ts Markdown negotiation) and checks every page for
  * horizontal overflow, reflow and text resize (WCAG 1.4.10 / 1.4.4), target size, heading
- * structure, console and CSP errors, axe-core violations, no-JS rendering, and the
- * keyboard behaviour of the mobile menu, the welcome notice and the reviews carousel.
+ * structure, console and CSP errors, axe-core violations, no-JS rendering, keyboard flows
+ * (mobile menu, welcome notice, reviews carousel), and SEO / GEO / Agent Readiness.
  *
- *   npm run build && npm run verify            (own server on VERIFY_PORT, default 4877)
+ *   npm run build && npm run verify            (starts `next start` on VERIFY_PORT, default 4877)
  *   BASE=http://localhost:3000 npm run verify  (an already running server)
  */
 
 const PORT = Number(process.env.VERIFY_PORT ?? 4877);
 const BASE = process.env.BASE ?? `http://localhost:${PORT}`;
-const OUT_DIR = resolve('out');
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-const PAGES = ['/', '/bemutatkozas/', '/arak/', '/arak/elso-masszazs/', '/hazirend/', '/kapcsolat/'];
+const PAGES = allPageSeo.map((page) => page.path);
 const NOT_FOUND_PAGE = '/nincs-ilyen-oldal/';
 
 type Config = {
@@ -49,90 +52,6 @@ const CONFIGS: Config[] = [
 type Problem = { page: string; config: string; issue: string };
 const problems: Problem[] = [];
 
-const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.svg': 'image/svg+xml',
-  '.avif': 'image/avif',
-  '.webp': 'image/webp',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-};
-
-type HeaderRule = { pattern: RegExp; headers: { key: string; value: string }[] };
-
-/** vercel.json sources are path-to-regexp patterns that are also valid JS regexes. */
-const HEADER_RULES: HeaderRule[] = (
-  JSON.parse(readFileSync('vercel.json', 'utf8')).headers as {
-    source: string;
-    headers: HeaderRule['headers'];
-  }[]
-).map(({ source, headers }) => ({ pattern: new RegExp(`^${source}$`), headers }));
-
-function headersFor(path: string): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const rule of HEADER_RULES) {
-    if (!rule.pattern.test(path)) continue;
-    for (const { key, value } of rule.headers) result[key] = value;
-  }
-  return result;
-}
-
-function resolveFile(urlPath: string): string | null {
-  const target = resolve(join(OUT_DIR, urlPath));
-  if (target !== OUT_DIR && !target.startsWith(OUT_DIR + sep)) return null;
-
-  for (const candidate of [target, join(target, 'index.html'), `${target}.html`]) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
-  }
-  return null;
-}
-
-/** Next's static export names nested RSC segment files with the OS path separator, so a
- *  Windows build writes `__next.arak/elso-masszazs/__PAGE__.txt` where Linux (Vercel)
- *  writes the `__next.arak.elso-masszazs.__PAGE__.txt` the client router requests. */
-function windowsSegmentFile(urlPath: string): string | null {
-  const match = /^(.*\/)__next\.(.+)\.txt$/.exec(urlPath);
-  if (sep !== '\\' || !match) return null;
-  return resolveFile(`${match[1]}__next.${match[2].replaceAll('.', '/')}.txt`);
-}
-
-function startServer(): Promise<Server> {
-  const server = createServer((req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-
-    // Vercel injects its analytics scripts at the edge; locally they are empty stubs.
-    if (path.startsWith('/_vercel/')) {
-      res.writeHead(path.endsWith('.js') ? 200 : 204, { 'content-type': MIME['.js'] }).end();
-      return;
-    }
-
-    const hit = resolveFile(path) ?? windowsSegmentFile(path);
-    const file = hit ?? join(OUT_DIR, '404.html');
-    if (!existsSync(file)) {
-      res.writeHead(404).end();
-      return;
-    }
-    res.writeHead(hit ? 200 : 404, {
-      ...headersFor(path),
-      'content-type': MIME[extname(file)] ?? 'application/octet-stream',
-    });
-    createReadStream(file).pipe(res);
-  });
-
-  return new Promise((ok, fail) => {
-    server.once('error', fail);
-    server.listen(PORT, () => ok(server));
-  });
-}
-
 async function reachable(): Promise<boolean> {
   try {
     await fetch(BASE, { signal: AbortSignal.timeout(2000) });
@@ -142,7 +61,29 @@ async function reachable(): Promise<boolean> {
   }
 }
 
-/** Records console errors/warnings, uncaught exceptions and CSP violations of a page. */
+async function startNextServer(): Promise<ChildProcess> {
+  const nextBin = resolve('node_modules/next/dist/bin/next');
+  const child = spawn(process.execPath, [nextBin, 'start', '-p', String(PORT), '-H', '127.0.0.1'], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  const logs: string[] = [];
+  child.stderr?.on('data', (chunk) => logs.push(String(chunk)));
+  child.stdout?.on('data', (chunk) => logs.push(String(chunk)));
+
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error(`next start kilepett (${child.exitCode}): ${logs.join('').slice(0, 300)}`);
+    }
+    if (await reachable()) return child;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+
+  child.kill();
+  throw new Error(`next start nem indult el ${BASE} cimen 20s alatt`);
+}
+
 function watchConsole(page: Page): string[] {
   const messages: string[] = [];
   page.on('console', (message) => {
@@ -162,10 +103,17 @@ async function newContext(browser: Browser, options: Parameters<Browser['newCont
       console.error(`CSP: ${event.violatedDirective} blocked ${event.blockedURI}`);
     });
   });
+  await context.route('**/_vercel/**', (route) => {
+    const url = route.request().url();
+    return route.fulfill({
+      status: url.endsWith('.js') ? 200 : 204,
+      contentType: 'text/javascript; charset=utf-8',
+      body: '',
+    });
+  });
   return context;
 }
 
-/** Skips the once-per-session intro and the welcome notice for audits that aren't about them. */
 async function quietVisit(context: BrowserContext) {
   await context.addInitScript(
     ([noticeKey, introKey]: string[]) => {
@@ -181,11 +129,6 @@ async function quietVisit(context: BrowserContext) {
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     const step = window.innerHeight * 0.8;
-    // IntersectionObserver only samples positions at a rendering update, so each stop waits
-    // for two frames as well: on a busy CPU a bare timeout could fire before any frame had
-    // rendered at that position, and the elements there would never count as intersecting.
-    // (Inline, not a named helper: tsx would wrap a named function in a __name() call that
-    // does not exist inside the page.)
     for (let y = 0; y < document.body.scrollHeight; y += step) {
       window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -196,8 +139,6 @@ async function scrollThrough(page: Page) {
   });
 }
 
-/** A section that throws (a locator that never resolves, a navigation timeout) is reported
- *  like any other problem, so one failure cannot swallow the rest of the summary. */
 async function guarded<T>(page: string, config: string, run: () => Promise<T>): Promise<T | null> {
   try {
     return await run();
@@ -206,6 +147,16 @@ async function guarded<T>(page: string, config: string, run: () => Promise<T>): 
     problems.push({ page, config, issue: `ellenorzes megszakadt: ${message}` });
     return null;
   }
+}
+
+function hasNullOrEmpty(value: unknown): boolean {
+  if (value === null || value === '') return true;
+  if (Array.isArray(value)) return value.length === 0 || value.some(hasNullOrEmpty);
+  if (typeof value === 'object' && value !== null) {
+    const entries = Object.values(value as Record<string, unknown>);
+    return entries.length === 0 || entries.some(hasNullOrEmpty);
+  }
+  return false;
 }
 
 async function auditPage(page: Page, messages: string[], path: string, config: Config) {
@@ -263,6 +214,10 @@ async function auditPage(page: Page, messages: string[], path: string, config: C
       .map((level, i) => (i > 0 && level > levels[i - 1] + 1 ? `h${levels[i - 1]}->h${level}` : ''))
       .filter(Boolean);
 
+    const jsonLdScripts = [...document.querySelectorAll('script[type="application/ld+json"]')].map(
+      (s) => s.textContent ?? '',
+    );
+
     return {
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
@@ -274,6 +229,8 @@ async function auditPage(page: Page, messages: string[], path: string, config: C
       skippedHeadings,
       imagesWithoutAlt: document.querySelectorAll('img:not([alt])').length,
       highPriorityImages: document.querySelectorAll('img[fetchpriority="high"]').length,
+      jsonLdScripts,
+      mainTextLength: (document.querySelector('main')?.textContent ?? '').trim().length,
     };
   });
 
@@ -297,6 +254,28 @@ async function auditPage(page: Page, messages: string[], path: string, config: C
     at(`${result.highPriorityImages} kep fetchpriority=high (legfeljebb 1, az LCP kep)`);
   }
   if (result.small.length > 0) at(`tul kicsi kattinthato elem: ${result.small.join(' | ')}`);
+
+  if (config.label === '390' && path !== NOT_FOUND_PAGE) {
+    if (result.jsonLdScripts.length === 0) {
+      at('hianyzik a JSON-LD script');
+    } else {
+      for (const raw of result.jsonLdScripts) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (hasNullOrEmpty(parsed)) at('JSON-LD null vagy ures mezot tartalmaz');
+        } catch {
+          at('ervenytelen JSON-LD szintaxis');
+        }
+      }
+    }
+    if (
+      (path === '/bemutatkozas/' || path === '/kapcsolat/' || path === '/adatkezeles/') &&
+      result.mainTextLength < 500
+    ) {
+      at(`trust anchor oldal tul rovid: ${result.mainTextLength} karakter (< 500)`);
+    }
+  }
+
   const expected404 = path === NOT_FOUND_PAGE ? `404 (Not Found) (${BASE}${path})` : null;
   for (const message of new Set(messages)) {
     if (expected404 && message.endsWith(expected404)) continue;
@@ -462,7 +441,7 @@ async function auditMobileDrawer(page: Page, config: Config) {
   if (result.clipped) at('a fiok tartalma magasabb a panelnel, de a panel nem gorgetheto');
   if (result.drawerLinks.length === 0) at('a fiok nem tartalmaz nav linket');
   if (result.desktopLinks.length === 0) {
-    at('nem talalhato az asztali nav (header nav[aria-label=Fomenu]) — a link-paritas vakon futna');
+    at('nem talalhato az asztali nav (header nav[aria-label=Fomenu])');
   }
   const missing = result.desktopLinks.filter((href) => !result.drawerLinks.includes(href));
   if (missing.length > 0) at(`az asztali navbol hianyzo link a fiokban: ${missing.join(', ')}`);
@@ -512,8 +491,6 @@ async function auditDrawerNavigation(page: Page) {
   if (after.open) at('a fiok nyitva maradt a navigacio utan');
 }
 
-/** First visit: the notice must open as a labelled modal dialog, take focus, close on
- *  Escape and stay dismissed on the next visit. */
 async function auditNotice(browser: Browser) {
   const at = (issue: string) => problems.push({ page: '/ (kozlemeny)', config: '390', issue });
   const context = await newContext(browser, { viewport: { width: 390, height: 844 } });
@@ -552,7 +529,6 @@ async function auditNotice(browser: Browser) {
   await context.close();
 }
 
-/** WCAG 2.2.2: the auto-advancing carousel needs a pause control that works by keyboard. */
 async function auditCarousel(browser: Browser) {
   const at = (issue: string) => problems.push({ page: '/ (velemenyek)', config: '1440', issue });
   const context = await newContext(browser, { viewport: { width: 1440, height: 900 } });
@@ -578,82 +554,211 @@ async function auditCarousel(browser: Browser) {
   await context.close();
 }
 
-let server: Server | undefined;
+async function auditSeoAndAgentReadiness() {
+  const at = (path: string, issue: string) => problems.push({ page: path, config: 'seo/geo', issue });
+
+  // 1. Metadata title/description length budgets
+  for (const page of allPageSeo) {
+    const title = documentTitle(page);
+    if (title.length < 20 || title.length > 65) {
+      at(page.path, `title hossz nem optimalis (${title.length} kar): "${title}"`);
+    }
+    if (page.description.length < 100 || page.description.length > 165) {
+      at(page.path, `description hossz nem optimalis (${page.description.length} kar)`);
+    }
+  }
+
+  // 2. HTML homepage headers: Vary: Accept + RFC 8288 Link
+  const htmlHome = await fetch(`${BASE}/`, { headers: { Accept: 'text/html' } });
+  if (htmlHome.status !== 200) at('/', `HTML status ${htmlHome.status}`);
+  if (!(htmlHome.headers.get('content-type') ?? '').includes('text/html')) {
+    at('/', `HTML content-type hiba: ${htmlHome.headers.get('content-type')}`);
+  }
+  if (!(htmlHome.headers.get('vary') ?? '').toLowerCase().includes('accept')) {
+    at('/', `HTML Vary header nem tartalmazza az Accept erteket: ${htmlHome.headers.get('vary')}`);
+  }
+  if (!(htmlHome.headers.get('link') ?? '').includes('/llms.txt')) {
+    at('/', `hianyzik az RFC 8288 Link header (/llms.txt)`);
+  }
+
+  // 3. Markdown refusal (q=0) still gets HTML
+  const refusedMd = await fetch(`${BASE}/`, {
+    headers: { Accept: 'text/markdown;q=0, text/html;q=1' },
+  });
+  if (!(refusedMd.headers.get('content-type') ?? '').includes('text/html')) {
+    at('/', `q=0 markdown elutasitasra nem HTML erkezett: ${refusedMd.headers.get('content-type')}`);
+  }
+
+  // 4. All pages support Accept: text/markdown with Vary: Accept
+  for (const path of PAGES) {
+    const res = await fetch(`${BASE}${path}`, { headers: { Accept: 'text/markdown' } });
+    const body = await res.text();
+    if (res.status !== 200) at(path, `Markdown status ${res.status}`);
+    if (!(res.headers.get('content-type') ?? '').includes('text/markdown')) {
+      at(path, `Markdown content-type hiba: ${res.headers.get('content-type')}`);
+    }
+    if (!(res.headers.get('vary') ?? '').toLowerCase().includes('accept')) {
+      at(path, `Markdown Vary: Accept hianyzik`);
+    }
+    if (body.trim().length < 100) at(path, `Markdown torzs tul rovid (${body.length} kar)`);
+  }
+
+  // 5. Agent-friendly 404 (Markdown body + true 404 status)
+  for (const probe of [NOT_FOUND_PAGE, '/__probe-missing-404']) {
+    const res = await fetch(`${BASE}${probe}`, {
+      headers: { Accept: 'text/markdown' },
+      redirect: 'follow',
+    });
+    const body = await res.text();
+    if (res.status !== 404) at(probe, `Markdown 404 helyett status ${res.status}`);
+    if (!(res.headers.get('content-type') ?? '').includes('text/markdown')) {
+      at(probe, `Markdown 404 content-type hiba: ${res.headers.get('content-type')}`);
+    }
+    if (!body.includes('llms.txt') || !body.includes('sitemap.xml') || body.length < 40) {
+      at(probe, 'Markdown 404 torzsbol hianyzik az llms.txt / sitemap.xml hivatkozas');
+    }
+  }
+
+  // 6. Trust-anchor redirects (/about, /contact, /privacy)
+  const redirectCases: [string, string][] = [
+    ['/about/', '/bemutatkozas/'],
+    ['/contact/', '/kapcsolat/'],
+    ['/privacy/', '/adatkezeles/'],
+  ];
+  for (const [from, to] of redirectCases) {
+    const res = await fetch(`${BASE}${from}`, {
+      headers: { Accept: 'text/html' },
+      redirect: 'manual',
+    });
+    const location = res.headers.get('location') ?? '';
+    if (res.status !== 308 || !location.endsWith(to)) {
+      at(from, `vart 308 -> ${to}, kapott ${res.status} -> ${location}`);
+    }
+  }
+
+  // 7. robots.txt Content-Signal + AI crawlers + Sitemap
+  const robots = await (await fetch(`${BASE}/robots.txt`)).text();
+  for (const token of ['Content-Signal: search=yes, ai-input=yes, ai-train=yes', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Sitemap:']) {
+    if (!robots.includes(token)) at('/robots.txt', `hianyzik: ${token}`);
+  }
+
+  // 8. llms.txt & llms-full.txt
+  for (const path of ['/llms.txt', '/llms-full.txt']) {
+    const res = await fetch(`${BASE}${path}`);
+    const body = await res.text();
+    if (res.status !== 200) at(path, `status ${res.status}`);
+    if (!(res.headers.get('x-robots-tag') ?? '').includes('noindex')) {
+      at(path, 'hianyzik az X-Robots-Tag: noindex');
+    }
+    if (!body.includes('When to use') || !body.includes('/adatkezeles/')) {
+      at(path, 'hianyzik a When to use szekcio vagy a /adatkezeles/ link');
+    }
+  }
+
+  // 9. /.well-known/agent-skills/index.json digest matches SKILL.md
+  const indexRes = await fetch(`${BASE}/.well-known/agent-skills/index.json`);
+  const skillRes = await fetch(`${BASE}/.well-known/agent-skills/salon-info/SKILL.md`);
+  if (indexRes.status !== 200 || skillRes.status !== 200) {
+    at('/.well-known/agent-skills/', `status index=${indexRes.status}, skill=${skillRes.status}`);
+  } else {
+    const indexJson = (await indexRes.json()) as { skills?: { digest?: string }[] };
+    const skillBody = await skillRes.text();
+    const expected = `sha256:${createHash('sha256').update(skillBody).digest('hex')}`;
+    if (indexJson.skills?.[0]?.digest !== expected) {
+      at('/.well-known/agent-skills/index.json', 'a SKILL.md sha256 digest nem egyezik');
+    }
+  }
+
+  // 10. OG image Cross-Origin-Resource-Policy
+  const ogRes = await fetch(`${BASE}${staticAssets.ogImage.path}`, { method: 'HEAD' });
+  if (ogRes.headers.get('cross-origin-resource-policy') !== 'cross-origin') {
+    at(staticAssets.ogImage.path, 'hianyzik a Cross-Origin-Resource-Policy: cross-origin');
+  }
+}
+
+let serverProcess: ChildProcess | undefined;
 
 if (!(await reachable())) {
   if (process.env.BASE) {
     console.error(`A megadott BASE nem valaszol: ${BASE}`);
     process.exit(1);
   }
-  if (!existsSync(join(OUT_DIR, 'index.html'))) {
+  if (!existsSync(resolve('.next/BUILD_ID'))) {
     console.error('Nincs epitett kimenet. Elobb: npm run build');
     process.exit(1);
   }
-  server = await startServer();
+  serverProcess = await startNextServer();
 }
 
-console.log(`Kiszolgalo: ${BASE}${server ? ' (sajat, vercel.json fejlecekkel)' : ' (mar futott)'}`);
-console.log('Konfiguraciok: 320 / 360 / 375 / 390 / 768 / 1024 / 1440 px szelesseg,');
-console.log('  320x256 = WCAG 1.4.10 reflow (1280 px @ 400% page zoom),');
-console.log('  200%    = WCAG 1.4.4 szovegnagyitas 1280x1024-en.');
-console.log('');
+try {
+  console.log(`Kiszolgalo: ${BASE}${serverProcess ? ' (next start)' : ' (mar futott)'}`);
+  console.log('Konfiguraciok: 320 / 360 / 375 / 390 / 768 / 1024 / 1440 px szelesseg,');
+  console.log('  320x256 = WCAG 1.4.10 reflow (1280 px @ 400% page zoom),');
+  console.log('  200%    = WCAG 1.4.4 szovegnagyitas 1280x1024-en.');
+  console.log('');
 
-const browser = await chromium.launch({ channel: 'chromium', headless: true });
-const context = await newContext(browser);
-await quietVisit(context);
-const page = await context.newPage();
-const messages = watchConsole(page);
+  await guarded('seo/geo', 'http', auditSeoAndAgentReadiness);
+  console.log('SEO / GEO / Agent Readiness HTTP ellenorzes lefutott.');
+  console.log('');
 
-for (const path of [...PAGES, NOT_FOUND_PAGE]) {
-  const marks: string[] = [];
-  for (const config of CONFIGS) {
-    const r = await guarded(path, config.label, () => auditPage(page, messages, path, config));
-    marks.push(`${config.label}:${r ? `${r.revealed}/${r.reveals}` : 'HIBA'}`);
+  const browser = await chromium.launch({ channel: 'chromium', headless: true });
+  const context = await newContext(browser);
+  await quietVisit(context);
+  const page = await context.newPage();
+  const messages = watchConsole(page);
+
+  for (const path of [...PAGES, NOT_FOUND_PAGE]) {
+    const marks: string[] = [];
+    for (const config of CONFIGS) {
+      const r = await guarded(path, config.label, () => auditPage(page, messages, path, config));
+      marks.push(`${config.label}:${r ? `${r.revealed}/${r.reveals}` : 'HIBA'}`);
+    }
+    console.log(`${path.padEnd(24)} reveals  ${marks.join('  ')}`);
   }
-  console.log(`${path.padEnd(24)} reveals  ${marks.join('  ')}`);
-}
 
-await context.close();
+  await context.close();
 
-console.log('');
-console.log('axe-core (WCAG 2.2 AA + best practice):');
-for (const path of [...PAGES, NOT_FOUND_PAGE]) {
-  const counts = [];
-  for (const width of [375, 1440]) {
-    const found = await guarded(path, `axe ${width}`, () => auditAxe(browser, path, width));
-    counts.push(`${width}:${found ?? 'HIBA'}`);
+  console.log('');
+  console.log('axe-core (WCAG 2.2 AA + best practice):');
+  for (const path of [...PAGES, NOT_FOUND_PAGE]) {
+    const counts = [];
+    for (const width of [375, 1440]) {
+      const found = await guarded(path, `axe ${width}`, () => auditAxe(browser, path, width));
+      counts.push(`${width}:${found ?? 'HIBA'}`);
+    }
+    console.log(`${path.padEnd(24)} szabalysertes  ${counts.join('  ')}`);
   }
-  console.log(`${path.padEnd(24)} szabalysertes  ${counts.join('  ')}`);
+
+  console.log('');
+  console.log('Mobil menu (nyitott fiok):');
+  const menuContext = await newContext(browser);
+  await quietVisit(menuContext);
+  const menuPage = await menuContext.newPage();
+  const menuMarks: string[] = [];
+  for (const config of CONFIGS.filter((c) => c.width < 1024)) {
+    const box = await guarded('/ (menu)', config.label, () => auditMobileDrawer(menuPage, config));
+    menuMarks.push(`${config.label}:${box ? `${box.width}x${box.height}` : 'HIBA'}`);
+  }
+  console.log(`${'/ (menu)'.padEnd(24)} fiok     ${menuMarks.join('  ')}`);
+  await guarded('/ (menu)', 'nav', () => auditDrawerNavigation(menuPage));
+  await menuContext.close();
+
+  console.log('');
+  console.log('Kozlemeny dialogus es velemeny-korhinta:');
+  await guarded('/ (kozlemeny)', '390', () => auditNotice(browser));
+  await guarded('/ (velemenyek)', '1440', () => auditCarousel(browser));
+
+  console.log('');
+  console.log('JavaScript nelkul:');
+  for (const path of PAGES) {
+    const r = await guarded(path, 'no-JS', () => auditWithoutScript(browser, path));
+    console.log(`${path.padEnd(24)} ${r ? `${r.total - r.hidden}/${r.total}` : 'HIBA'} reveal elem lathato`);
+  }
+
+  await browser.close();
+} finally {
+  serverProcess?.kill();
 }
-
-console.log('');
-console.log('Mobil menu (nyitott fiok):');
-const menuContext = await newContext(browser);
-await quietVisit(menuContext);
-const menuPage = await menuContext.newPage();
-const menuMarks: string[] = [];
-for (const config of CONFIGS.filter((c) => c.width < 1024)) {
-  const box = await guarded('/ (menu)', config.label, () => auditMobileDrawer(menuPage, config));
-  menuMarks.push(`${config.label}:${box ? `${box.width}x${box.height}` : 'HIBA'}`);
-}
-console.log(`${'/ (menu)'.padEnd(24)} fiok     ${menuMarks.join('  ')}`);
-await guarded('/ (menu)', 'nav', () => auditDrawerNavigation(menuPage));
-await menuContext.close();
-
-console.log('');
-console.log('Kozlemeny dialogus es velemeny-korhinta:');
-await guarded('/ (kozlemeny)', '390', () => auditNotice(browser));
-await guarded('/ (velemenyek)', '1440', () => auditCarousel(browser));
-
-console.log('');
-console.log('JavaScript nelkul:');
-for (const path of PAGES) {
-  const r = await guarded(path, 'no-JS', () => auditWithoutScript(browser, path));
-  console.log(`${path.padEnd(24)} ${r ? `${r.total - r.hidden}/${r.total}` : 'HIBA'} reveal elem lathato`);
-}
-
-await browser.close();
-server?.close();
 
 console.log('');
 if (problems.length === 0) {

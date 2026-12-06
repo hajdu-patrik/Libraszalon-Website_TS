@@ -1,3 +1,11 @@
+export type DirectionIcon = 'parking' | 'transit';
+
+export type DirectionItem = {
+  icon: DirectionIcon;
+  title: string;
+  body: string;
+};
+
 export const contact = {
   eyebrow: 'Kérdésed van? Időpontot foglalnál?',
   title: 'Lépj velem kapcsolatba',
@@ -32,15 +40,21 @@ export const contact = {
         icon: 'transit',
         title: 'Tömegközlekedéssel',
         body:
-          'A Hűvösvölgyből illetve Solymárról induló 57, 257, 64, 64A, 164A, 264 járatszámű BKV buszok „Templom utca (Kultúrkúria)” nevű buszmegállójában kell leszállni, s az épület pontosan a megállónál található. Szalonom a SIAM Beauty Club épületének legfelső szintjén található, melynek bejárata a parkolóból nyílik.',
+          'A Hűvösvölgyből illetve Solymárról induló 57, 257, 64, 64A, 164A, 264 járatszámú BKV buszok „Templom utca (Kultúrkúria)” nevű buszmegállójában kell leszállni, s az épület pontosan a megállónál található. Szalonom a SIAM Beauty Club épületének legfelső szintjén található, melynek bejárata a parkolóból nyílik.',
       },
-    ],
+    ] as readonly DirectionItem[],
   },
 
-  detailsHeading: 'Elérhetőségek',
   socialHeading: 'Social',
 
   map: {
     frameTitle: 'A Libra Masszázs Szalon helye a térképen',
+    openLabel: 'Megnyitás a Google Térképen',
   },
 } as const;
+
+export function getDirection(icon: DirectionIcon): DirectionItem {
+  const found = contact.directions.items.find((item) => item.icon === icon);
+  if (!found) throw new Error(`Missing direction item for icon "${icon}"`);
+  return found;
+}

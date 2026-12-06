@@ -2,21 +2,20 @@ import type { Metadata } from 'next';
 import { Hero } from '@/components/home/Hero';
 import { ReviewsCarousel } from '@/components/home/ReviewsCarousel';
 import { ServiceCard } from '@/components/home/ServiceCard';
-import { JsonLd } from '@/components/ui/JsonLd';
 import { BookingActions } from '@/components/ui/BookingActions';
+import { JsonLd } from '@/components/ui/JsonLd';
 import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { home } from '@/content/pages/home';
 import { publishedReviews, reviewsNote } from '@/content/reviews';
-import { pageSeo } from '@/content/seo';
 import { services } from '@/content/services';
 import { site } from '@/content/site';
 import { booking } from '@/content/ui';
-import { pageGraphJsonLd } from '@/lib/jsonld';
+import { buildPageJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildMetadata(pageSeo.home);
+export const metadata: Metadata = buildMetadata('home');
 
 export default function HomePage() {
   return (
@@ -27,7 +26,7 @@ export default function HomePage() {
         <Reveal>
           <SectionHeading title={home.services.title} />
         </Reveal>
-        <div className="section-body space-y-16 sm:space-y-24">
+        <div className="section-body space-y-14 sm:space-y-24">
           {services.map((service, index) => (
             <ServiceCard key={service.title} service={service} index={index} />
           ))}
@@ -47,11 +46,11 @@ export default function HomePage() {
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="font-script text-h2 leading-snug">{site.tagline}</p>
           <p className="mt-6 text-subtle">{booking.callBody}</p>
-          <BookingActions className="mt-9 justify-center" />
+          <BookingActions className="mx-auto mt-8 max-w-sm justify-center sm:mt-9 sm:max-w-none" />
         </Reveal>
       </Section>
 
-      <JsonLd data={pageGraphJsonLd('home')} />
+      <JsonLd data={buildPageJsonLd('home')} />
     </>
   );
 }

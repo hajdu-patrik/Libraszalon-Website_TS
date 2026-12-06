@@ -8,11 +8,10 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { firstMassage } from '@/content/pages/first-massage';
-import { pageSeo } from '@/content/seo';
-import { pageGraphJsonLd } from '@/lib/jsonld';
+import { buildPageJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildMetadata(pageSeo.firstMassage);
+export const metadata: Metadata = buildMetadata('firstMassage');
 
 export default function FirstMassagePage() {
   return (
@@ -33,13 +32,13 @@ export default function FirstMassagePage() {
           <Reveal
             variant="right"
             index={1}
-            className="mx-auto w-full max-w-md lg:sticky lg:top-28 lg:mx-0 lg:max-w-none"
+            className="mx-auto w-full max-w-xs sm:max-w-sm lg:sticky lg:top-(--sticky-offset) lg:mx-0 lg:max-w-none"
           >
             <Picture
               slug="about-room"
               alt={firstMassage.imageAlt}
-              sizes="(min-width: 1024px) 26rem, min(100vw, 28rem)"
-              className="card-interactive aspect-[3/4] w-full rounded-t-[10rem] rounded-b-3xl object-cover object-[72%_50%] lg:aspect-[2/3] lg:rounded-t-[13rem]"
+              sizes="(min-width: 1024px) 26rem, (min-width: 640px) 24rem, (min-width: 352px) 20rem, calc(100vw - 2rem)"
+              className="card-interactive aspect-[3/4] w-full rounded-t-[9rem] rounded-b-3xl object-cover object-[72%_50%] sm:rounded-t-[10rem] lg:aspect-[2/3] lg:rounded-t-[13rem]"
             />
           </Reveal>
         </div>
@@ -60,14 +59,14 @@ export default function FirstMassagePage() {
           />
         </Reveal>
 
-        <ol role="list" className="section-body grid gap-grid sm:grid-cols-2">
+        <ol role="list" className="section-body grid grid-cols-1 gap-grid md:grid-cols-2">
           {firstMassage.tips.items.map((tip, index) => (
             <InfoCard key={tip} index={index % 2} marker={<Numeral value={index + 1} />} body={tip} />
           ))}
         </ol>
       </Section>
 
-      <JsonLd data={pageGraphJsonLd('firstMassage', { trail: ['prices', 'firstMassage'] })} />
+      <JsonLd data={buildPageJsonLd('firstMassage')} />
     </>
   );
 }

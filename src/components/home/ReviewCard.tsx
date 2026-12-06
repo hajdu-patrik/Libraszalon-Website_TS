@@ -9,12 +9,13 @@ import { ui } from '@/content/ui';
 
 type ReviewCardProps = {
   review: Review;
+  onExpandedChange?: (expanded: boolean) => void;
 };
 
-const CARD_CLASS = 'card card-interactive flex h-full flex-col';
+const CARD_CLASS = 'card card-interactive flex h-full w-full flex-col';
 const TEXT_CLASS = 'mt-4 text-ui leading-relaxed whitespace-pre-line text-subtle';
 
-function ReviewAuthor({ review }: ReviewCardProps) {
+function ReviewAuthor({ review }: { review: Review }) {
   return (
     <footer className="mt-auto flex items-center gap-3 border-t border-line pt-4">
       <Picture
@@ -28,11 +29,9 @@ function ReviewAuthor({ review }: ReviewCardProps) {
   );
 }
 
-/** The carousel's look-alike copies (inert and hidden from assistive technology) need no
- *  measuring, state or expand button, so they skip the hooks and observers: most of the
- *  cards on the page are copies, and each live ReviewCard costs a ResizeObserver and a
- *  fonts listener at hydration. */
-export function ReviewCardCopy({ review }: ReviewCardProps) {
+/** The carousel's look-alike copies (inert and hidden from assistive technology) skip the
+ *  hooks and observers so only live cards pay the ResizeObserver cost at hydration. */
+export function ReviewCardCopy({ review }: { review: Review }) {
   return (
     <article className={CARD_CLASS}>
       <StarRating rating={review.rating} />
@@ -42,11 +41,17 @@ export function ReviewCardCopy({ review }: ReviewCardProps) {
   );
 }
 
-export function ReviewCard({ review }: ReviewCardProps) {
+export function ReviewCard({ review, onExpandedChange }: ReviewCardProps) {
   const textId = useId();
   const textRef = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const clamped = useIsOverflowing(textRef, expanded);
+
+  const toggle = () => {
+    const next = !expanded;
+    setExpanded(next);
+    onExpandedChange?.(next);
+  };
 
   return (
     <article className={CARD_CLASS}>
@@ -63,7 +68,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       {(clamped || expanded) && (
         <button
           type="button"
-          onClick={() => setExpanded((value) => !value)}
+          onClick={toggle}
           aria-expanded={expanded}
           aria-controls={textId}
           className="mt-2 inline-flex min-h-11 min-w-11 items-center self-start link-arrow text-meta"

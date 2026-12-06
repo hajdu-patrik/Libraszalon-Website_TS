@@ -1,5 +1,6 @@
 import { about } from '@/content/pages/about';
-import { contact } from '@/content/pages/contact';
+import { getDirection } from '@/content/pages/contact';
+import { firstMassage } from '@/content/pages/first-massage';
 import { houseRules } from '@/content/pages/house-rules';
 import { prices, priceRange, type PriceItem } from '@/content/prices';
 import { pageSeo, type PageKey } from '@/content/seo';
@@ -8,8 +9,6 @@ import { site } from '@/content/site';
 import { getImage, largestImagePath, type ImageSlug } from '@/lib/images';
 import { OG_IMAGE, absoluteUrl, documentTitle } from '@/lib/seo';
 
-/** One schema.org node. Nodes are linked by "@id" and delivered as a single "@graph" per
- *  page (see pageGraphJsonLd), so every reference resolves inside the same document. */
 export type JsonLdNode = {
   '@type': string | string[];
   '@id'?: string;
@@ -21,44 +20,72 @@ export type JsonLdGraph = {
   '@graph': JsonLdNode[];
 };
 
-const LANGUAGE = 'hu';
-const LOCALE = 'hu-HU';
 const CURRENCY = 'HUF';
-
-const BUSINESS_ID = `${site.url}/#business`;
-const WEBSITE_ID = `${site.url}/#website`;
-const LOGO_ID = `${site.url}/#logo`;
-const PERSON_ID = `${absoluteUrl(pageSeo.about.path)}#person`;
-const CATALOG_ID = `${absoluteUrl(pageSeo.prices.path)}#arlista`;
-
-/** The logo is the square brand mark; the PNG is the format every crawler can read. */
 const LOGO = { path: '/icon-512.png', size: 512 } as const;
 
-/** The owner's areas of expertise are the courses and techniques the about page lists, so
- *  nothing here is a claim the visible copy does not make. */
-const OWNER_EXPERTISE = [
-  'Svédmasszázs',
-  'Gyógymasszázs',
-  'Nyirokmasszázs',
-  'Köpölyözés',
-  'Kinesio-tape',
-  'Triggerpont terápia',
-  'Fascialazító technikák',
-  'Talpreflexológia',
+const IDS = {
+  business: `${site.url}/#business`,
+  website: `${site.url}/#website`,
+  logo: `${site.url}/#logo`,
+  person: `${absoluteUrl(pageSeo.about.path)}#person`,
+  catalog: `${absoluteUrl(pageSeo.prices.path)}#arlista`,
+  firstVisitHowTo: `${absoluteUrl(pageSeo.firstMassage.path)}#felkeszules`,
+} as const;
+
+const SERVICE_DESCRIPTIONS = new Map<ImageSlug, string>([
+  ['about-room', firstMassage.assessment.body.split('. ').slice(0, 2).join('. ') + '.'],
+  ...services.map((service) => [service.image, service.body] as const),
+]);
+
+const CITY_NODE = { '@type': 'City', name: site.address.city };
+const DISTRICT_NODE = { '@type': 'AdministrativeArea', name: site.address.district };
+
+const OPENING_HOURS_SPEC = [
+  {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [...site.openingHours.days],
+    opens: site.openingHours.opens,
+    closes: site.openingHours.closes,
+  },
 ];
 
-const EDUCATION = 'Nemzetközi Masszázs Akadémia';
-
-/** Exported so a page can name its main entity: the owner on the about page, the business
- *  on the contact page. */
-export const PERSON_NODE_ID = PERSON_ID;
-export const BUSINESS_NODE_ID = BUSINESS_ID;
-
-function formatHuf(amount: number) {
-  return amount.toLocaleString('hu-HU');
+function formatHuf(amount: number): string {
+  return amount.toLocaleString(site.bcp47);
 }
 
-function imageObject(slug: ImageSlug, caption?: string): JsonLdNode {
+/** Recursively removes undefined, null, empty strings, and empty arrays/objects so
+ *  validators never warn on blank schema properties. */
+function prune(value: unknown): unknown {
+  if (value === null || value === undefined || value === '') return undefined;
+  if (Array.isArray(value)) {
+    const cleaned = value.map(prune).filter((item) => item !== undefined);
+    return cleaned.length > 0 ? cleaned : undefined;
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      const cleaned = prune(item);
+      if (cleaned !== undefined) out[key] = cleaned;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  }
+  return value;
+}
+
+const ESCAPE_JSON_LD: Record<string, string> = {
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '&': '\\u0026',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+/** XSS-safe JSON-LD serialization escaping HTML and line-separator characters. */
+export function serializeJsonLd(graph: JsonLdGraph): string {
+  return JSON.stringify(prune(graph)).replace(/[<>&\u2028\u2029]/g, (ch) => ESCAPE_JSON_LD[ch]);
+}
+
+function createImageObject(slug: ImageSlug, caption?: string): JsonLdNode {
   const { width, height } = getImage(slug);
   const url = absoluteUrl(largestImagePath(slug));
   return {
@@ -67,19 +94,18 @@ function imageObject(slug: ImageSlug, caption?: string): JsonLdNode {
     contentUrl: url,
     width,
     height,
-    ...(caption && { caption }),
+    caption,
   };
 }
 
-const city = { '@type': 'City', name: site.address.city };
-
-function businessNode(withCatalog: boolean): JsonLdNode {
-  const parking = contact.directions.items.find((item) => item.icon === 'parking');
+function createBusinessNode(withCatalog: boolean): JsonLdNode {
+  const parking = getDirection('parking');
 
   return {
     '@type': 'HealthAndBeautyBusiness',
-    '@id': BUSINESS_ID,
+    '@id': IDS.business,
     name: site.legalName,
+    legalName: site.legalName,
     alternateName: site.name,
     description: pageSeo.home.description,
     slogan: site.tagline,
@@ -95,12 +121,12 @@ function businessNode(withCatalog: boolean): JsonLdNode {
         height: OG_IMAGE.height,
         caption: OG_IMAGE.alt,
       },
-      imageObject('hero'),
-      imageObject('about-room', about.roomAlt),
+      createImageObject('hero'),
+      createImageObject('about-room', about.roomAlt),
     ],
     logo: {
       '@type': 'ImageObject',
-      '@id': LOGO_ID,
+      '@id': IDS.logo,
       url: absoluteUrl(LOGO.path),
       contentUrl: absoluteUrl(LOGO.path),
       width: LOGO.size,
@@ -109,7 +135,7 @@ function businessNode(withCatalog: boolean): JsonLdNode {
     },
     priceRange: `${formatHuf(priceRange.min)} Ft - ${formatHuf(priceRange.max)} Ft`,
     currenciesAccepted: CURRENCY,
-    paymentAccepted: 'Készpénz, OTP SZÉP Kártya, átutalás',
+    paymentAccepted: site.payment.accepted,
     address: {
       '@type': 'PostalAddress',
       streetAddress: site.address.street,
@@ -124,100 +150,118 @@ function businessNode(withCatalog: boolean): JsonLdNode {
       longitude: site.geo.longitude,
     },
     hasMap: site.social.googleMaps,
-    areaServed: city,
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: site.openingHours.days,
-        opens: site.openingHours.opens,
-        closes: site.openingHours.closes,
-      },
-    ],
-    ...(parking && {
-      amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: parking.title, value: true }],
-    }),
+    areaServed: [DISTRICT_NODE, CITY_NODE],
+    openingHoursSpecification: OPENING_HOURS_SPEC,
+    amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: parking.title, value: true }],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'reservations',
       telephone: site.phone,
       email: site.email,
-      availableLanguage: LANGUAGE,
+      availableLanguage: site.lang,
       areaServed: site.address.country,
+      hoursAvailable: OPENING_HOURS_SPEC,
     },
-    knowsLanguage: LANGUAGE,
+    knowsLanguage: site.lang,
     knowsAbout: services.map((service) => service.title),
-    founder: { '@id': PERSON_ID },
-    ...(withCatalog && { hasOfferCatalog: { '@id': CATALOG_ID } }),
+    founder: { '@id': IDS.person },
+    hasOfferCatalog: withCatalog ? { '@id': IDS.catalog } : undefined,
     sameAs: [site.social.facebook],
   };
 }
 
-function personNode(): JsonLdNode {
+function createPersonNode(): JsonLdNode {
   return {
     '@type': 'Person',
-    '@id': PERSON_ID,
+    '@id': IDS.person,
     name: site.owner,
     jobTitle: site.ownerTitle,
+    description: pageSeo.about.description,
     url: absoluteUrl(pageSeo.about.path),
-    image: imageObject('about-detail', about.portraitAlt),
-    worksFor: { '@id': BUSINESS_ID },
-    alumniOf: { '@type': 'EducationalOrganization', name: EDUCATION },
-    knowsAbout: OWNER_EXPERTISE,
-    knowsLanguage: LANGUAGE,
+    image: createImageObject('about-detail', about.portraitAlt),
+    worksFor: { '@id': IDS.business },
+    hasOccupation: {
+      '@type': 'Occupation',
+      name: site.ownerTitle,
+      occupationLocation: CITY_NODE,
+    },
+    alumniOf: { '@type': 'EducationalOrganization', name: about.education },
+    knowsAbout: [...about.expertise],
+    knowsLanguage: site.lang,
   };
 }
 
-function websiteNode(): JsonLdNode {
+function createWebsiteNode(): JsonLdNode {
   return {
     '@type': 'WebSite',
-    '@id': WEBSITE_ID,
+    '@id': IDS.website,
     url: absoluteUrl('/'),
     name: site.name,
     alternateName: site.legalName,
     description: pageSeo.home.description,
-    inLanguage: LOCALE,
-    publisher: { '@id': BUSINESS_ID },
+    inLanguage: site.bcp47,
+    publisher: { '@id': IDS.business },
   };
 }
 
-/** "60 / 90 perc" with prices [14000, 19000] pairs up as 60 -> 14.000 and 90 -> 19.000; when
- *  the counts do not match, the durations are left off rather than guessed. */
-function serviceNode(item: PriceItem, index: number): JsonLdNode {
+function createServiceNode(item: PriceItem, index: number): JsonLdNode {
   const minutes = (item.duration.match(/\d+/g) ?? []).map(Number);
   const paired = minutes.length === item.amounts.length;
+  const offerUrl = absoluteUrl(pageSeo.prices.path);
+  const serviceDescription =
+    item.note?.replace(/\n/g, ' ') ??
+    (item.serviceImage ? SERVICE_DESCRIPTIONS.get(item.serviceImage) : undefined);
 
   const offers = item.amounts.map((price, i) => ({
     '@type': 'Offer',
+    url: offerUrl,
     price,
     priceCurrency: CURRENCY,
-    ...(paired && { name: `${item.title}, ${minutes[i]} perc` }),
+    name: paired ? `${item.title}, ${minutes[i]} perc` : undefined,
   }));
 
   return {
     '@type': 'Service',
-    '@id': `${absoluteUrl(pageSeo.prices.path)}#szolgaltatas-${index + 1}`,
+    '@id': `${offerUrl}#szolgaltatas-${index + 1}`,
     name: item.title,
-    ...(item.note && { description: item.note.replace(/\n/g, ' ') }),
+    description: serviceDescription,
+    image: item.serviceImage ? createImageObject(item.serviceImage, item.title) : undefined,
     serviceType: 'Masszázs',
-    provider: { '@id': BUSINESS_ID },
-    areaServed: city,
+    provider: { '@id': IDS.business },
+    areaServed: [DISTRICT_NODE, CITY_NODE],
     termsOfService: absoluteUrl(pageSeo.houseRules.path),
     offers: offers.length === 1 ? offers[0] : offers,
   };
 }
 
-function catalogNode(): JsonLdNode {
+function createOfferCatalogNode(): JsonLdNode {
   return {
     '@type': 'OfferCatalog',
-    '@id': CATALOG_ID,
+    '@id': IDS.catalog,
     name: 'Masszázsszolgáltatások',
     url: absoluteUrl(pageSeo.prices.path),
-    provider: { '@id': BUSINESS_ID },
-    itemListElement: prices.map(serviceNode),
+    provider: { '@id': IDS.business },
+    itemListElement: prices.map(createServiceNode),
   };
 }
 
-function breadcrumbNode(trail: PageKey[]): JsonLdNode {
+function createHowToNode(): JsonLdNode {
+  return {
+    '@type': 'HowTo',
+    '@id': IDS.firstVisitHowTo,
+    name: firstMassage.title,
+    description: pageSeo.firstMassage.description,
+    totalTime: 'PT90M',
+    inLanguage: site.bcp47,
+    step: firstMassage.tips.items.map((text, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      text,
+    })),
+  };
+}
+
+function createBreadcrumbNode(trail: readonly PageKey[]): JsonLdNode {
   const crumbs = [pageSeo.home, ...trail.map((key) => pageSeo[key])];
   const current = crumbs[crumbs.length - 1];
 
@@ -233,7 +277,7 @@ function breadcrumbNode(trail: PageKey[]): JsonLdNode {
   };
 }
 
-function faqEntities() {
+function createFaqEntities() {
   return houseRules.rules.map((rule) => ({
     '@type': 'Question',
     name: rule.question,
@@ -241,45 +285,98 @@ function faqEntities() {
   }));
 }
 
-type PageGraphOptions = {
-  type?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'FAQPage';
-  /** Pages between Főoldal and this one, outermost first. Omit for the home page: Google
-   *  needs at least two crumbs, and a trail of one is not a trail. */
-  trail?: PageKey[];
-  /** What the page is mainly about, as an "@id" (the owner on the about page, ...). */
-  mainEntity?: string;
-  /** The OfferCatalog node, on the pages that describe the services and their prices. */
+/** Builder for a single @graph document with deterministic @id deduplication. */
+class JsonLdGraphBuilder {
+  private readonly nodes: JsonLdNode[] = [];
+  private readonly seenIds = new Set<string>();
+
+  add(node: JsonLdNode): this {
+    if (node['@id']) {
+      if (this.seenIds.has(node['@id'])) return this;
+      this.seenIds.add(node['@id']);
+    }
+    this.nodes.push(node);
+    return this;
+  }
+
+  build(): JsonLdGraph {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': this.nodes,
+    };
+  }
+}
+
+type PageSchemaSpec = {
+  type: 'WebPage' | 'AboutPage' | 'ContactPage' | 'FAQPage';
+  trail?: readonly PageKey[];
   catalog?: boolean;
+  howTo?: boolean;
+  mainEntityId?: string;
 };
 
-/** Everything one page tells crawlers, in one "@graph": the business, its owner and the
- *  website (the same on every page), then this page, its breadcrumb and page-specific data.
- *  No review or rating markup: the testimonials are the business's own, which Google
- *  treats as self-serving. */
-export function pageGraphJsonLd(key: PageKey, options: PageGraphOptions = {}): JsonLdGraph {
-  const { type = 'WebPage', trail, mainEntity, catalog = false } = options;
+/** Declarative schema registry: every page's structured data contract lives in one place,
+ *  preventing invalid combinations (e.g. FAQPage with a conflicting mainEntityId). */
+const PAGE_SCHEMA_REGISTRY: Record<PageKey, PageSchemaSpec> = {
+  home: { type: 'WebPage', catalog: true },
+  about: { type: 'AboutPage', trail: ['about'], mainEntityId: IDS.person },
+  prices: { type: 'WebPage', trail: ['prices'], catalog: true, mainEntityId: IDS.catalog },
+  firstMassage: {
+    type: 'WebPage',
+    trail: ['prices', 'firstMassage'],
+    howTo: true,
+    mainEntityId: IDS.firstVisitHowTo,
+  },
+  houseRules: { type: 'FAQPage', trail: ['houseRules'] },
+  contact: { type: 'ContactPage', trail: ['contact'], mainEntityId: IDS.business },
+  privacy: { type: 'WebPage', trail: ['privacy'] },
+};
+
+/** Builds the unified @graph for a registered page. Testimonials are intentionally excluded
+ *  from Review/AggregateRating markup because Google treats self-hosted testimonials as
+ *  self-serving. */
+export function buildPageJsonLd(key: PageKey): JsonLdGraph {
+  const spec = PAGE_SCHEMA_REGISTRY[key];
   const page = pageSeo[key];
   const url = absoluteUrl(page.path);
 
-  const nodes: JsonLdNode[] = [businessNode(catalog), personNode(), websiteNode()];
-  if (catalog) nodes.push(catalogNode());
+  const builder = new JsonLdGraphBuilder()
+    .add(createBusinessNode(Boolean(spec.catalog)))
+    .add(createPersonNode())
+    .add(createWebsiteNode());
 
-  nodes.push({
-    '@type': type,
+  if (spec.catalog) builder.add(createOfferCatalogNode());
+  if (spec.howTo) builder.add(createHowToNode());
+
+  const mainEntity =
+    spec.type === 'FAQPage'
+      ? createFaqEntities()
+      : spec.mainEntityId
+        ? { '@id': spec.mainEntityId }
+        : undefined;
+
+  builder.add({
+    '@type': spec.type,
     '@id': `${url}#webpage`,
     url,
     name: documentTitle(page),
     description: page.description,
-    inLanguage: LOCALE,
+    inLanguage: site.bcp47,
     dateModified: page.lastModified,
-    isPartOf: { '@id': WEBSITE_ID },
-    about: { '@id': BUSINESS_ID },
-    ...(mainEntity && { mainEntity: { '@id': mainEntity } }),
-    ...(type === 'FAQPage' && { mainEntity: faqEntities() }),
-    ...(trail && { breadcrumb: { '@id': `${url}#breadcrumb` } }),
+    isPartOf: { '@id': IDS.website },
+    about: { '@id': IDS.business },
+    publisher: { '@id': IDS.business },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: OG_IMAGE.url,
+      width: OG_IMAGE.width,
+      height: OG_IMAGE.height,
+    },
+    mainEntity,
+    breadcrumb: spec.trail ? { '@id': `${url}#breadcrumb` } : undefined,
   });
 
-  if (trail) nodes.push(breadcrumbNode(trail));
+  if (spec.trail) builder.add(createBreadcrumbNode(spec.trail));
 
-  return { '@context': 'https://schema.org', '@graph': nodes };
+  return builder.build();
 }

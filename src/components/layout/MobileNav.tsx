@@ -1,19 +1,21 @@
 'use client';
 
-import { X } from 'lucide-react';
-import { AppLink } from '@/components/ui/AppLink';
+import { Phone, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { AppLink } from '@/components/ui/AppLink';
+import { Button } from '@/components/ui/Button';
 import { ContactList } from '@/components/ui/ContactList';
 import { IconButton } from '@/components/ui/IconButton';
 import { navItems } from '@/content/nav';
+import { site } from '@/content/site';
 import { ui } from '@/content/ui';
 
 /** Tailwind's `lg`: from here the header shows the inline nav and the drawer has no opener. */
 const DESKTOP_QUERY = '(min-width: 64rem)';
 
 const DRAWER_CLASS = [
-  'tone-dark fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(23rem,88vw)] max-w-none overflow-y-auto overscroll-contain border-0 px-6 pt-28 pb-10 sm:px-7 shadow-lift',
+  'tone-dark fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(23rem,88vw)] max-w-none overflow-y-auto overscroll-contain border-0 pl-6 pr-[calc(1.5rem+env(safe-area-inset-right))] pt-[calc(4.75rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pl-7 sm:pr-[calc(1.75rem+env(safe-area-inset-right))] shadow-lift',
   // A `display` class on a <dialog> beats the browser's `display: none` for a closed one,
   // so the flex column only applies while it is open.
   'open:flex open:flex-col',
@@ -36,16 +38,25 @@ export function MobileNav() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pressStartedInside = useRef(false);
 
-  const close = () => dialogRef.current?.close();
+  const openDrawer = () => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    setOpen(true);
+  };
+
+  const close = () => {
+    if (dialogRef.current?.open) dialogRef.current.close();
+  };
 
   useEffect(() => {
-    dialogRef.current?.close();
+    if (dialogRef.current?.open) dialogRef.current.close();
   }, [pathname]);
 
   useEffect(() => {
     const query = window.matchMedia(DESKTOP_QUERY);
     const closeOnDesktop = (event: MediaQueryListEvent) => {
-      if (event.matches) dialogRef.current?.close();
+      if (event.matches && dialogRef.current?.open) dialogRef.current.close();
     };
     query.addEventListener('change', closeOnDesktop);
     return () => query.removeEventListener('change', closeOnDesktop);
@@ -56,15 +67,12 @@ export function MobileNav() {
       <button
         ref={toggleRef}
         type="button"
-        onClick={() => {
-          dialogRef.current?.showModal();
-          setOpen(true);
-        }}
+        onClick={openDrawer}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={ui.menuOpen}
-        className="-mr-2.5 inline-flex size-12 items-center justify-center rounded text-ink lg:hidden"
+        className="-mr-2.5 inline-flex size-12 items-center justify-center rounded text-ink active:text-accent lg:hidden"
       >
         <svg
           aria-hidden="true"
@@ -85,15 +93,17 @@ export function MobileNav() {
         aria-label={ui.mainNav}
         onClose={(event) => {
           setOpen(false);
-          // Safari neither focuses a button on click nor moves focus out of a closing dialog,
-          // so hand it back here, unless something else (a page change) has already taken it.
           const { activeElement } = document;
           if (!activeElement || activeElement === document.body || event.currentTarget.contains(activeElement)) {
-            toggleRef.current?.focus();
+            const toggle = toggleRef.current;
+            if (toggle && toggle.offsetParent !== null) toggle.focus();
           }
         }}
         onPointerDown={(event) => {
           pressStartedInside.current = isInside(event.currentTarget, event.clientX, event.clientY);
+        }}
+        onPointerCancel={() => {
+          pressStartedInside.current = false;
         }}
         onClick={(event) => {
           // A click on the backdrop is reported on the dialog itself; a drag that began inside
@@ -113,7 +123,7 @@ export function MobileNav() {
         <IconButton
           onClick={close}
           aria-label={ui.menuClose}
-          className="absolute top-4 right-5 text-cream-muted transition-colors hover:text-gold"
+          className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.25rem+env(safe-area-inset-right))] text-cream-muted transition-colors hover:text-gold active:text-gold"
         >
           <X aria-hidden="true" className="size-6" strokeWidth={1.6} />
         </IconButton>
@@ -130,7 +140,7 @@ export function MobileNav() {
                   href={item.href}
                   onClick={close}
                   aria-current={pathname === item.href ? 'page' : undefined}
-                  className="flex min-h-15 items-center font-heading text-[1.75rem] transition-colors hover:text-gold aria-[current=page]:text-gold"
+                  className="flex min-h-14 items-center font-heading text-[1.5rem] transition-colors hover:text-gold active:text-gold aria-[current=page]:text-gold sm:min-h-15 sm:text-[1.75rem]"
                 >
                   {item.label}
                 </AppLink>
@@ -139,9 +149,19 @@ export function MobileNav() {
           </ul>
         </nav>
 
+        <div className="mt-7">
+          <Button
+            href={`tel:${site.phoneHref}`}
+            icon={<Phone strokeWidth={1.8} />}
+            className="w-full"
+          >
+            {ui.bookingCta}
+          </Button>
+        </div>
+
         <ContactList
           items={['phone', 'email', 'hours']}
-          className="mt-auto space-y-1 pt-10 text-subtle transition-opacity delay-300 duration-(--dur-base) starting:opacity-0 motion-reduce:transition-none"
+          className="mt-auto space-y-1 pt-8 text-subtle transition-opacity delay-300 duration-(--dur-base) starting:opacity-0 motion-reduce:transition-none"
         />
       </dialog>
     </>

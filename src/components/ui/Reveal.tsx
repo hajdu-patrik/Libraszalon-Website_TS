@@ -41,9 +41,9 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || el.hasAttribute('data-revealed')) return;
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
       el.setAttribute('data-revealed', '');
       return;
     }

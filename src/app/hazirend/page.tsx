@@ -8,11 +8,10 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { houseRules } from '@/content/pages/house-rules';
-import { pageSeo } from '@/content/seo';
-import { pageGraphJsonLd } from '@/lib/jsonld';
+import { buildPageJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildMetadata(pageSeo.houseRules);
+export const metadata: Metadata = buildMetadata('houseRules');
 
 const RULES_HEADING_ID = 'hazirend-szabalyok';
 
@@ -59,7 +58,7 @@ export default function HouseRulesPage() {
         </ol>
       </Section>
 
-      <JsonLd data={pageGraphJsonLd('houseRules', { type: 'FAQPage', trail: ['houseRules'] })} />
+      <JsonLd data={buildPageJsonLd('houseRules')} />
     </>
   );
 }

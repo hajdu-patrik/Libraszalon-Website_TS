@@ -16,7 +16,7 @@ export const services: Service[] = [
   },
   {
     title: 'Köpölyös fascia mobilizáció',
-    body: 'A mélyebb rétegekbe hatoló, feszültséget oldó masszázstechika, amely serkenti a vérkeringést és javítja a fasciák rugalmasságát, így elősegítve a testi és lelki egyensúly helyreállítását.',
+    body: 'A mélyebb rétegekbe hatoló, feszültséget oldó masszázstechnika, amely serkenti a vérkeringést és javítja a fasciák rugalmasságát, így elősegítve a testi és lelki egyensúly helyreállítását.',
     image: 'service-cupping',
     alt: 'Köpölyözés a háton a fascia mobilizálása közben',
   },
