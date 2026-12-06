@@ -27,7 +27,7 @@ export function ServiceCard({ service, index }: ServiceCardProps) {
       </Reveal>
 
       <Reveal variant={flipped ? 'left' : 'right'} index={1}>
-        <Numeral value={index + 1} className="text-4xl sm:text-5xl" />
+        <Numeral value={index + 1} className="text-[2.75rem] sm:text-[3.5rem]" />
         <h3 className="mt-3 max-w-xl text-h3 sm:mt-4">{service.title}</h3>
         <GoldRule className="mt-4 sm:mt-6" />
         <p className="prose-measure mt-4 text-subtle sm:mt-6">{service.body}</p>

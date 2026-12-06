@@ -22,14 +22,14 @@ export function Footer() {
           <div>
             <AppLink
               href={homeItem.href}
-              className="inline-flex min-h-11 items-center font-heading text-2xl transition-colors hover:text-accent active:text-accent"
+              className="inline-flex min-h-11 items-center font-heading text-[1.75rem] transition-colors hover:text-accent active:text-accent"
             >
               {site.legalName}
             </AppLink>
             <p className="text-subtle">
               {site.owner} · {site.ownerTitle}
             </p>
-            <p className="mt-3 max-w-xs font-script text-xl leading-snug text-accent">{site.tagline}</p>
+            <p className="mt-3 max-w-xs font-script text-script leading-snug text-accent">{site.tagline}</p>
           </div>
 
           <nav aria-label={ui.footerNav}>

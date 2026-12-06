@@ -140,7 +140,7 @@ export function MobileNav() {
                   href={item.href}
                   onClick={close}
                   aria-current={pathname === item.href ? 'page' : undefined}
-                  className="flex min-h-14 items-center font-heading text-[1.5rem] transition-colors hover:text-gold active:text-gold aria-[current=page]:text-gold sm:min-h-15 sm:text-[1.75rem]"
+                  className="flex min-h-14 items-center font-heading text-[1.75rem] transition-colors hover:text-gold active:text-gold aria-[current=page]:text-gold sm:min-h-15 sm:text-[2rem]"
                 >
                   {item.label}
                 </AppLink>
