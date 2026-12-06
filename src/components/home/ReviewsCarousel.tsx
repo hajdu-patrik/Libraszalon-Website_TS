@@ -17,13 +17,13 @@ type Announcement = { id: number; text: string };
 
 const AUTO_ADVANCE_MS = 4000;
 
-/** Below `lg` one generous card sits centred; from `lg` the track matches the container
- *  and holds three whole cards side by side. */
+/** On phones one full-width card fills the container cleanly; at `md` two whole cards
+ *  and from `lg` three whole cards sit side by side with nothing sliced at the edges. */
 const TRACK_CLASS =
-  'no-scrollbar -mx-(--container-pad) flex snap-x snap-mandatory gap-(--rev-gap) overflow-x-auto overscroll-x-contain px-[calc((100%+2*var(--container-pad)-var(--rev-card))/2)] py-2 [--rev-card:min(calc(100vw-2.5rem),25rem)] [--rev-gap:1rem] sm:[--rev-card:min(82vw,28rem)] sm:[--rev-gap:1.25rem] md:[--rev-card:24rem] lg:mx-0 lg:px-0';
+  'no-scrollbar -mx-(--container-pad) flex snap-x snap-mandatory gap-(--rev-gap) overflow-x-auto overscroll-x-contain px-[calc((100%+2*var(--container-pad)-var(--rev-card))/2)] py-2 [--rev-card:calc(100vw-2*var(--container-pad))] [--rev-gap:1rem] sm:[--rev-card:min(84vw,28rem)] sm:[--rev-gap:1.25rem] md:mx-0 md:px-0';
 
 const SLIDE_CLASS =
-  'flex w-(--rev-card) shrink-0 snap-center data-active:*:border-gold data-active:*:shadow-lift lg:w-[calc((100%-2*var(--rev-gap))/3)]';
+  'flex w-(--rev-card) shrink-0 snap-center data-active:*:border-gold data-active:*:shadow-lift md:w-[calc((100%-var(--rev-gap))/2)] md:snap-start lg:w-[calc((100%-2*var(--rev-gap))/3)] lg:snap-center';
 
 const CONTROL_CLASS =
   'border border-cream-text/45 bg-ink-deep text-cream-text transition-[border-color,color,transform] hover:border-gold hover:text-gold active:scale-95 active:border-gold active:text-gold';
