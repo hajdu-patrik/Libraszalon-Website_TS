@@ -16,20 +16,20 @@
   --font-body: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-script: var(--font-caveat), ui-serif, cursive;
 
-  /* Fluid type scale, tuned for a 320px phone up to a 1440px desktop. */
-  --text-hero: clamp(2.625rem, 1.945rem + 3.4vw, 5rem);
-  --text-h1: clamp(2.5rem, 2.16rem + 1.9vw, 3.75rem);
-  --text-h2: clamp(2.125rem, 1.85rem + 1.4vw, 2.875rem);
-  --text-h3: clamp(1.625rem, 1.5rem + 0.62vw, 1.75rem);
+  /* Fluid type scale tuned from 320px phones up to 1440px desktops. */
+  --text-hero: clamp(2rem, 1.45rem + 2.8vw, 4.75rem);
+  --text-h1: clamp(2rem, 1.55rem + 2.2vw, 3.75rem);
+  --text-h2: clamp(1.75rem, 1.45rem + 1.5vw, 2.875rem);
+  --text-h3: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
   --text-h4: clamp(1.1875rem, 1.09rem + 0.42vw, 1.375rem);
-  --text-lead: clamp(1.1875rem, 1.13rem + 0.28vw, 1.3125rem);
-  --text-body: clamp(1.0625rem, 1.03rem + 0.11vw, 1.125rem);
-  --text-ui: clamp(1rem, 0.945rem + 0.3vw, 1.0625rem);
-  --text-meta: clamp(0.9375rem, 0.883rem + 0.35vw, 1rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-ui: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+  --text-meta: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
   --text-eyebrow: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --text-price: clamp(1.875rem, 1.6rem + 1.4vw, 2.5rem);
-  --text-numeral: clamp(1.625rem, 1.28rem + 1.4vw, 2.25rem);
-  --text-script: clamp(1.5rem, 1.45rem + 0.25vw, 1.625rem);
+  --text-price: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+  --text-numeral: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
+  --text-script: clamp(1.375rem, 1.3rem + 0.35vw, 1.625rem);
 
   --spacing-card: clamp(1.25rem, 0.95rem + 1.5vw, 1.75rem);
   --spacing-grid: clamp(1rem, 0.75rem + 1.25vw, 1.5rem);
@@ -70,9 +70,9 @@
   }
 }
 
-/* Context-aware colours: gold-ink only reaches 4.5:1 on the light surfaces and plain
-   gold only on the dark ones, so accents (eyebrows, numerals, focus rings) and secondary
-   text follow the surface they sit on instead of every component taking a tone prop. */
+/* Context-aware colours: gold-ink reaches >= 4.5:1 on light surfaces and gold reaches
+   >= 4.5:1 on dark ones, so accents, secondary text, foreground hover and focus rings
+   follow the surface tone automatically. */
 @theme inline {
   --color-accent: var(--accent);
   --color-subtle: var(--subtle);
@@ -81,10 +81,12 @@
 :root {
   --accent: var(--color-gold-ink);
   --subtle: var(--color-muted);
+  --fg: var(--color-ink);
 
   --container-width: 1200px;
   --container-pad: clamp(1rem, 0.5rem + 2.5vw, 2rem);
-  --header-height: 5.25rem;
+  --header-height: 4rem;
+  --sticky-offset: calc(var(--header-height) + 1.5rem);
 
   --dur-quick: 200ms;
   --dur-base: 400ms;
@@ -95,11 +97,18 @@
   --enter-stagger: 70ms;
 }
 
+@media (width >= 40rem) {
+  :root {
+    --header-height: 5.25rem;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-height) + 1rem);
     -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
   }
 
   html:has(dialog:modal) {
@@ -111,8 +120,9 @@
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: 1.75;
-    hyphens: auto;
+    line-height: 1.72;
+    hyphens: manual;
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -121,7 +131,8 @@
   h4 {
     font-family: var(--font-heading);
     font-weight: 600;
-    line-height: 1.12;
+    line-height: 1.14;
+    hyphens: none;
     text-wrap: pretty;
   }
 
@@ -136,6 +147,22 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button,
+  nav {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  img,
+  svg {
+    -webkit-user-drag: none;
   }
 
   /* The handwriting face is for short quotes: no hyphens, even lines. */
@@ -156,7 +183,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--color-gold) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-gold) 30%, transparent);
   }
 }
 
@@ -164,12 +191,14 @@
   width: 100%;
   max-width: calc(var(--container-width) + var(--container-pad) * 2);
   margin-inline: auto;
-  padding-inline: var(--container-pad);
+  padding-inline: max(var(--container-pad), env(safe-area-inset-left))
+    max(var(--container-pad), env(safe-area-inset-right));
 }
 
 @utility tone-dark {
   --accent: var(--color-gold);
   --subtle: var(--color-cream-muted);
+  --fg: var(--color-cream-text);
   background-color: var(--color-ink-deep);
   color: var(--color-cream-text);
 }
@@ -177,25 +206,31 @@
 @utility tone-light {
   --accent: var(--color-gold-ink);
   --subtle: var(--color-muted);
+  --fg: var(--color-ink);
 }
 
 /* Spaced capitals read badly when a word is cut or a last line holds one orphan, so
-   eyebrows never hyphenate and wrap into even lines. */
+   eyebrows never hyphenate and use tighter tracking on narrow phones. */
 @utility eyebrow {
   font-family: var(--font-body);
   font-size: var(--text-eyebrow);
   font-weight: 600;
-  line-height: 1.6;
-  letter-spacing: 0.22em;
+  line-height: 1.55;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-wrap: balance;
   hyphens: none;
+  overflow-wrap: break-word;
   color: var(--accent);
+
+  @media (width >= 40rem) {
+    letter-spacing: 0.22em;
+  }
 }
 
 /* Gap between a section's heading block and its content. */
 @utility section-body {
-  margin-top: 3rem;
+  margin-top: 2.25rem;
 
   @media (width >= 40rem) {
     margin-top: 4rem;
@@ -204,15 +239,18 @@
 
 /* Gap between the text and media halves of a two-column section. */
 @utility split-gap {
-  gap: 2.5rem;
+  gap: 1.75rem;
+
+  @media (width >= 40rem) {
+    gap: 2.5rem;
+  }
 
   @media (width >= 64rem) {
     gap: 4rem;
   }
 }
 
-/* Inline text links: accent colour, underlined, ink on hover. `link-arrow` is the same
-   without the underline, for stand-alone "continue" links that end in an arrow. */
+/* Inline text links: accent colour, underlined, surface-aware foreground on hover/active. */
 @utility link-inline {
   font-weight: 600;
   color: var(--accent);
@@ -223,9 +261,15 @@
     color var(--dur-quick) var(--ease-smooth),
     text-decoration-color var(--dur-quick) var(--ease-smooth);
 
-  &:hover {
-    color: var(--color-ink);
-    text-decoration-color: color-mix(in oklab, var(--color-ink) 50%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--fg);
+      text-decoration-color: color-mix(in oklab, var(--fg) 50%, transparent);
+    }
+  }
+
+  &:active {
+    color: var(--fg);
   }
 }
 
@@ -234,8 +278,14 @@
   color: var(--accent);
   transition: color var(--dur-quick) var(--ease-smooth);
 
-  &:hover {
-    color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--fg);
+    }
+  }
+
+  &:active {
+    color: var(--fg);
   }
 }
 
@@ -246,14 +296,14 @@
 @utility card {
   --accent: var(--color-gold-ink);
   --subtle: var(--color-muted);
+  --fg: var(--color-ink);
   border-radius: var(--radius-2xl);
   background-color: var(--color-surface);
   color: var(--color-ink);
   padding: var(--spacing-card);
 }
 
-/* A bordered, lifted surface for content that is not a card of its own: the contact
-   details, the map. Same radius, border and shadow as the cards. */
+/* A bordered, lifted surface for content that is not a card of its own: contact details, map. */
 @utility panel {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-2xl);
@@ -276,8 +326,8 @@
   }
 }
 
-/* Two columns read top-to-bottom (01–07 left, 08–14 right) so the numbering follows the
-   reading order; --rows is set inline from the item count. */
+/* Two columns read top-to-bottom (01-07 left, 08-14 right) so numbering follows reading
+   order; --rows is set inline from the item count. */
 @utility column-flow {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -298,8 +348,8 @@
   }
 }
 
-/* Unlayered on purpose: it must beat card-interactive's transition list, so the hover
-   transitions of revealed cards are restated here alongside the entrance. */
+/* Unlayered on purpose: beats card-interactive's transition list so revealed cards keep
+   both entrance and hover transitions. */
 [data-reveal] {
   --reveal-delay: calc(var(--reveal-index, 0) * var(--enter-stagger));
   opacity: 0;
@@ -310,7 +360,7 @@
   transition-delay: var(--reveal-delay), var(--reveal-delay), 0s, 0s;
 }
 
-/* Sideways entrances only where the 2rem page gutter can absorb the 28px shift;
+/* Sideways entrances only where the 2rem desktop gutter can absorb the 28px shift;
    on narrower screens they would push the page wider than the viewport. */
 @media (width >= 64rem) {
   [data-reveal="left"] {
@@ -390,6 +440,18 @@ html[data-intro] .intro-veil-rule {
   to {
     opacity: 1;
     transform: scaleX(1);
+  }
+}
+
+@media (forced-colors: active) {
+  [aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .card,
+  .panel {
+    border: 1px solid CanvasText;
   }
 }
 

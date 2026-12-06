@@ -9,8 +9,8 @@ const TONES = {
 } as const;
 
 const SPACING = {
-  normal: 'py-16 sm:py-24 lg:py-28',
-  tight: 'py-12 sm:py-16',
+  normal: 'py-14 sm:py-24 lg:py-28',
+  tight: 'py-10 sm:py-16',
 } as const;
 
 type SectionProps = {
@@ -38,7 +38,7 @@ export function Section({
           <Picture
             slug={background}
             alt=""
-            sizes="100vw"
+            sizes="(min-width: 1024px) 960px, 100vw"
             className="h-full w-full object-cover opacity-[0.07]"
           />
           <div className={`absolute inset-0 bg-gradient-to-b via-transparent ${fade}`} />

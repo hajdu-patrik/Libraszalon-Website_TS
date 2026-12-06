@@ -9,12 +9,13 @@
     "hash": "f030b61e"
   },
   "mark": {
-    "width": 512,
-    "height": 512,
+    "width": 384,
+    "height": 384,
     "widths": [
-      512
+      192,
+      384
     ],
-    "hash": "aef86f54"
+    "hash": "9c872831"
   },
   "hero": {
     "width": 1920,
@@ -29,14 +30,15 @@
     "hash": "d5506e78"
   },
   "service-aromatherapy": {
-    "width": 960,
-    "height": 640,
+    "width": 1280,
+    "height": 853,
     "widths": [
       320,
       640,
-      960
+      960,
+      1280
     ],
-    "hash": "425a92d8"
+    "hash": "1e5b0cd8"
   },
   "service-swedish": {
     "width": 960,
@@ -57,16 +59,6 @@
       960
     ],
     "hash": "fc361eaa"
-  },
-  "service-voucher": {
-    "width": 960,
-    "height": 640,
-    "widths": [
-      320,
-      640,
-      960
-    ],
-    "hash": "dbd90e54"
   },
   "service-lymphatic": {
     "width": 960,
@@ -104,17 +96,6 @@
     ],
     "hash": "e0a84be6"
   },
-  "about-portrait": {
-    "width": 1280,
-    "height": 853,
-    "widths": [
-      320,
-      640,
-      960,
-      1280
-    ],
-    "hash": "cee99feb"
-  },
   "about-room": {
     "width": 1280,
     "height": 853,
@@ -138,16 +119,15 @@
     "hash": "38609287"
   },
   "bg-home": {
-    "width": 1920,
-    "height": 1280,
+    "width": 1280,
+    "height": 854,
     "widths": [
       320,
       640,
       960,
-      1280,
-      1920
+      1280
     ],
-    "hash": "b76e8219"
+    "hash": "57078f2e"
   },
   "bg-about": {
     "width": 1920,
@@ -159,7 +139,7 @@
       1280,
       1920
     ],
-    "hash": "44a9d8ee"
+    "hash": "4f936a7f"
   },
   "bg-prices": {
     "width": 1280,
@@ -170,7 +150,7 @@
       960,
       1280
     ],
-    "hash": "ca40b4f8"
+    "hash": "f3068b91"
   },
   "bg-prices-alt": {
     "width": 1280,
@@ -181,7 +161,7 @@
       960,
       1280
     ],
-    "hash": "27aafdcc"
+    "hash": "c0d41b5f"
   },
   "bg-first-massage": {
     "width": 1920,
@@ -193,6 +173,6 @@
       1280,
       1920
     ],
-    "hash": "fafb3ab4"
+    "hash": "e463d3a4"
   }
 }

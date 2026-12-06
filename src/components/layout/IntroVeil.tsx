@@ -9,7 +9,7 @@ export function IntroVeil() {
         <Picture
           slug="mark"
           alt=""
-          sizes="176px"
+          sizes="(min-width: 640px) 176px, 144px"
           loading="lazy"
           fetchPriority="low"
           className="w-36 sm:w-44"

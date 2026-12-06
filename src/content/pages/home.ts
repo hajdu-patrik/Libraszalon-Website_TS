@@ -3,7 +3,6 @@ export const home = {
 
   hero: {
     location: 'Budapest II. kerület',
-    primaryCta: 'Időpontfoglalás',
     secondaryCta: 'Áraim megtekintése',
     ratingSuffix: 'Google értékelés alapján',
   },

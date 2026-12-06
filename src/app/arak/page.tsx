@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
-import { AppLink } from '@/components/ui/AppLink';
 import { FeaturedPriceCard, PriceCard } from '@/components/prices/PriceCard';
+import { AppLink } from '@/components/ui/AppLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
@@ -10,10 +10,10 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { pricesPage } from '@/content/pages/prices';
 import { prices } from '@/content/prices';
 import { pageSeo } from '@/content/seo';
-import { pageGraphJsonLd } from '@/lib/jsonld';
+import { buildPageJsonLd } from '@/lib/jsonld';
 import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildMetadata(pageSeo.prices);
+export const metadata: Metadata = buildMetadata('prices');
 
 export default function PricesPage() {
   const [firstSession, ...rest] = prices;
@@ -44,7 +44,7 @@ export default function PricesPage() {
             </AppLink>
           </Reveal>
 
-          <div className="mt-10 grid gap-grid sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-grid sm:mt-10 md:grid-cols-2 lg:grid-cols-3">
             {rest.map((item, index) => (
               <PriceCard key={item.title} item={item} index={index} />
             ))}
@@ -52,7 +52,7 @@ export default function PricesPage() {
         </div>
       </Section>
 
-      <JsonLd data={pageGraphJsonLd('prices', { trail: ['prices'], catalog: true })} />
+      <JsonLd data={buildPageJsonLd('prices')} />
     </>
   );
 }

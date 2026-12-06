@@ -9,16 +9,18 @@ export const metadata = notFoundMetadata;
 
 export default function NotFound() {
   return (
-    <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+    <div className="container-page flex min-h-[60svh] flex-col items-center justify-center py-16 text-center sm:py-20">
       <p className="eyebrow">{notFound.eyebrow}</p>
       <h1 className="mt-3 text-h1">{notFound.title}</h1>
       <GoldRule centered className="mt-6" />
 
       <p className="mt-6 max-w-md text-subtle">{notFound.body}</p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button href={pageSeo.home.path}>{pageSeo.home.title}</Button>
-        <Button href={pageSeo.contact.path} variant="outline">
+      <div className="mt-8 flex w-full max-w-xs flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
+        <Button href={pageSeo.home.path} className="w-full sm:w-auto">
+          {pageSeo.home.title}
+        </Button>
+        <Button href={pageSeo.contact.path} variant="outline" className="w-full sm:w-auto">
           {pageSeo.contact.title}
         </Button>
       </div>

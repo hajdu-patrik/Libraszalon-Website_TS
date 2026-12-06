@@ -7,7 +7,7 @@ export const houseRules = {
 
   scope: {
     heading: 'anatómiai ismereteken alapuló professzionális masszázsok',
-    body: 'Elsősorban szeretném ha tudnád: nálam kizárólag anatómiai ismereteken alapuló professzionális masszázs szolgáltatások érhetőek el. Ezek célja a fájdalom csillapítása illetve megszűntetése, a prevenció, egészség megőrzés, immunrendszer erősítése, a fizikai teljesítőképesség és mozgásfunkciók javítása, közérzet javítás, stresszoldás, mozgásbeszűkülések és letapadások oldása, nyirok és vérkeringés javítása, serkentése. Minden egyéb szolgáltatás nem tartozik a profilomba. Kérlek ezt tartsd tiszteletben!',
+    body: 'Elsősorban szeretném ha tudnád: nálam kizárólag anatómiai ismereteken alapuló professzionális masszázs szolgáltatások érhetőek el. Ezek célja a fájdalom csillapítása illetve megszüntetése, a prevenció, egészség megőrzés, immunrendszer erősítése, a fizikai teljesítőképesség és mozgásfunkciók javítása, közérzet javítás, stresszoldás, mozgásbeszűkülések és letapadások oldása, nyirok és vérkeringés javítása, serkentése. Minden egyéb szolgáltatás nem tartozik a profilomba. Kérlek ezt tartsd tiszteletben!',
   },
 
   rulesHeading: 'Fontos információk és szabályok',
@@ -23,7 +23,7 @@ export const houseRules = {
     },
     {
       question: 'Mi történik, ha késem?',
-      text: 'Késés esetén a késés időtartama a kezelés idejéből vonódik le. Természetesen ha van lehetőségem, akkor tovább tartom a kezelést, de tiszteletben kell tartanom a soron következő vendég időpontját is. Két vendég között nekem is szükségem van időre, hogy megfelelően le tudjak mindent fertőtleníteni, a használt textíliákat eltenni és helyettük tisztát előkészeteni, vagyis megfelelő, higiénikus környezetet biztosítani a következő vendég számára is.',
+      text: 'Késés esetén a késés időtartama a kezelés idejéből vonódik le. Természetesen ha van lehetőségem, akkor tovább tartom a kezelést, de tiszteletben kell tartanom a soron következő vendég időpontját is. Két vendég között nekem is szükségem van időre, hogy megfelelően le tudjak mindent fertőtleníteni, a használt textíliákat eltenni és helyettük tisztát előkészíteni, vagyis megfelelő, higiénikus környezetet biztosítani a következő vendég számára is.',
     },
     {
       question: 'Használhatom a telefonomat a kezelés alatt?',
@@ -43,7 +43,7 @@ export const houseRules = {
     },
     {
       question: 'Hogyan mondhatom le vagy módosíthatom az időpontot?',
-      text: 'Lemondásra vagy időpont módosításra díjmentesen legkésőbb a kezelés időpontja előtt 24 órával van lehetőség. A lemondás elmulasztása vagy 24 órán belüli lemondás esetén rendelkezésre állási díjat számítok fel, mely az elmaradt kezelés ellenértékének 50%-a. Erről átutalásos számlát készítek. Bérlet esetén az alkalom nem kerül levonásra, de ebben az esetben is ki kell fizetni a rendelezésre állási díjat, mely a bérletes alkalom árának 50%-a. Ajándékutalány esetén az utalány értékének 50 %-át számítom fel rendelkezésre állási díjént, így legözelebb az utalány értékének feléért tudok szolgáltatást nyújtani. Következő időpontot akkor tudok adni, ha a 24 órán belüli vagy nem lemondott alkalmomra felszámított rendelezésre állási díjat kiegyenlítetted felém. Kérem szíves megértésed, hiszen nekem akkor is van költségem, ha üresjáratban vagyok, így ezt muszáj szigorúan vennem. Tiszteljük egymás idejét!',
+      text: 'Lemondásra vagy időpont módosításra díjmentesen legkésőbb a kezelés időpontja előtt 24 órával van lehetőség. A lemondás elmulasztása vagy 24 órán belüli lemondás esetén rendelkezésre állási díjat számítok fel, mely az elmaradt kezelés ellenértékének 50%-a. Erről átutalásos számlát készítek. Bérlet esetén az alkalom nem kerül levonásra, de ebben az esetben is ki kell fizetni a rendelkezésre állási díjat, mely a bérletes alkalom árának 50%-a. Ajándékutalvány esetén az utalvány értékének 50%-át számítom fel rendelkezésre állási díjként, így legközelebb az utalvány értékének feléért tudok szolgáltatást nyújtani. Következő időpontot akkor tudok adni, ha a 24 órán belüli vagy nem lemondott alkalomra felszámított rendelkezésre állási díjat kiegyenlítetted felém. Kérem szíves megértésed, hiszen nekem akkor is van költségem, ha üresjáratban vagyok, így ezt muszáj szigorúan vennem. Tiszteljük egymás idejét!',
     },
     {
       question: 'Mehetek kezelésre, ha beteg vagyok?',
@@ -51,11 +51,11 @@ export const houseRules = {
     },
     {
       question: 'Kérhetek céges számlát?',
-      text: 'Kizárólag magánszmélyek számára tudok számlát adni, céges számla kiállítása a vállalkozási formám miatt nem lehetséges.',
+      text: 'Kizárólag magánszemélyek számára tudok számlát adni, céges számla kiállítása a vállalkozási formám miatt nem lehetséges.',
     },
     {
       question: 'Milyen fizetési lehetőségek vannak?',
-      text: 'Jelenleg készpénzes, OTP Szép Kártyás vagy azonnali átutalásos fizetési lehetőség áll rendelkezésre. OTP Szép Kártyával bérlet nem vásárolható.',
+      text: 'Jelenleg készpénzes, OTP SZÉP Kártyás vagy azonnali átutalásos fizetési lehetőség áll rendelkezésre. OTP SZÉP Kártyával bérlet nem vásárolható.',
     },
     {
       question: 'Meddig érvényesek az utalványok és bérletek?',

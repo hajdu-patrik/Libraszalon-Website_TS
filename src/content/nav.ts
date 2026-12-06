@@ -1,14 +1,20 @@
-export type NavItem = {
+import { pageSeo, type PageKey, type PageSeo } from '@/content/seo';
+
+type NavItem = {
   href: string;
   label: string;
 };
 
-export const navItems: NavItem[] = [
-  { href: '/bemutatkozas/', label: 'Bemutatkozás' },
-  { href: '/arak/', label: 'Árak' },
-  { href: '/arak/elso-masszazs/', label: 'Az első masszázs' },
-  { href: '/hazirend/', label: 'Házirend' },
-  { href: '/kapcsolat/', label: 'Kapcsolat' },
-];
+const NAV_KEYS: readonly PageKey[] = ['about', 'prices', 'firstMassage', 'houseRules', 'contact'];
 
-export const homeItem: NavItem = { href: '/', label: 'Főoldal' };
+function toNavItem(key: PageKey): NavItem {
+  const page: PageSeo = pageSeo[key];
+  return { href: page.path, label: page.navLabel ?? page.title };
+}
+
+export const homeItem: NavItem = toNavItem('home');
+export const navItems: readonly NavItem[] = NAV_KEYS.map(toNavItem);
+export const privacyItem: NavItem = {
+  href: pageSeo.privacy.path,
+  label: pageSeo.privacy.title,
+};

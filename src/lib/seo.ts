@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from '@/content/pages/not-found';
-import { pageSeo, type PageSeo } from '@/content/seo';
+import { pageSeo, type PageKey, type PageSeo } from '@/content/seo';
 import { site } from '@/content/site';
 import staticAssets from '@/lib/static-assets.json';
 
@@ -30,14 +30,23 @@ export function documentTitle(page: PageSeo): string {
   return page.documentTitle ?? pageTitle(page.title);
 }
 
-export function buildMetadata(page: PageSeo): Metadata {
+/** Metadata Factory keyed by PageKey so canonicals, hreflang, OpenGraph and Twitter cards
+ *  are built consistently from the single route registry. */
+export function buildMetadata(key: PageKey): Metadata {
+  const page: PageSeo = pageSeo[key];
   const url = absoluteUrl(page.path);
   const title = documentTitle(page);
 
   return {
     title: { absolute: title },
     description: page.description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        [site.bcp47]: url,
+        'x-default': url,
+      },
+    },
     openGraph: {
       type: 'website',
       locale: site.locale,
@@ -64,9 +73,6 @@ export const rootMetadata: Metadata = {
   authors: [{ name: site.owner }],
   creator: site.owner,
   publisher: site.legalName,
-  /* The preview limits sit on the generic robots tag as well as Googlebot's: Bing and the
-     other crawlers read "robots", and "max-image-preview:large" is what allows the large
-     image previews in results and AI answers. */
   robots: {
     index: true,
     follow: true,
@@ -81,7 +87,6 @@ export const rootMetadata: Metadata = {
       'max-video-preview': -1,
     },
   },
-  /* Legacy geo tags: ignored by Google, still read by Bing and some directories. */
   other: {
     'geo.region': 'HU-BU',
     'geo.placename': site.address.city,
@@ -91,11 +96,14 @@ export const rootMetadata: Metadata = {
 };
 
 export const rootViewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
   themeColor: THEME_COLOR,
   colorScheme: 'light',
 };
 
-// No robots field: Next already emits noindex for the not-found boundary.
 export const notFoundMetadata: Metadata = {
   title: { absolute: pageTitle(notFound.title) },
+  robots: { index: false, follow: false },
 };

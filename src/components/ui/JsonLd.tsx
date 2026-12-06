@@ -1,4 +1,4 @@
-import type { JsonLdGraph } from '@/lib/jsonld';
+import { serializeJsonLd, type JsonLdGraph } from '@/lib/jsonld';
 
 type JsonLdProps = {
   data: JsonLdGraph;
@@ -9,7 +9,7 @@ export function JsonLd({ data }: Readonly<JsonLdProps>) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, '\\u003c'),
+        __html: serializeJsonLd(data),
       }}
     />
   );

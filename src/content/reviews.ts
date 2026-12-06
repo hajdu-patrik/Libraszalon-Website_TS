@@ -19,7 +19,7 @@ const validReviews = all.filter(
   (review) => Number.isFinite(review.rating) && review.rating >= 1 && review.rating <= 5,
 );
 
-export const publishedReviews: Review[] = all
+export const publishedReviews: Review[] = validReviews
   .filter((r) => r.rating >= MIN_RATING && r.text.trim().length > 0)
   .slice(0, DISPLAY_LIMIT);
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { contact } from '@/content/pages/contact';
-import { mapsEmbedSrc } from '@/content/site';
+import { mapsEmbedSrc, site } from '@/content/site';
 
 /** How far below the screen the map starts to load. `loading="lazy"` alone is not enough:
  *  Chromium's distance threshold is 1250-2500px, which on a phone is most of this page, so
@@ -17,6 +17,11 @@ export function MapEmbed() {
     const element = frameRef.current;
     if (!element) return;
 
+    if (typeof IntersectionObserver === 'undefined') {
+      const id = window.setTimeout(() => setNear(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -30,10 +35,10 @@ export function MapEmbed() {
   }, []);
 
   return (
-    /* Ratio-sized on its own; stretched to the directions column once they sit side by side. */
+    /* Ratio-sized with a readable minimum height on 320px phones; stretched on desktop. */
     <div
       ref={frameRef}
-      className="panel relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-96"
+      className="panel relative h-72 w-full overflow-hidden sm:h-auto sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-96"
     >
       {near && (
         <iframe
@@ -44,6 +49,18 @@ export function MapEmbed() {
           className="absolute inset-0 size-full border-0"
         />
       )}
+      <noscript>
+        <div className="flex h-full items-center justify-center p-6 text-center">
+          <a
+            href={site.social.googleMaps}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-inline inline-flex min-h-11 items-center"
+          >
+            {contact.map.openLabel}
+          </a>
+        </div>
+      </noscript>
     </div>
   );
 }

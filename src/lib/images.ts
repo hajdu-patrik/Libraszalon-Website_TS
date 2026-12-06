@@ -9,9 +9,7 @@ export function getImage(slug: ImageSlug) {
   return manifest[slug];
 }
 
-/** File names carry a content hash (see the script), which is what lets /images/ be served
- *  with a one-year immutable cache: new bytes always mean a new URL. */
-export function imagePath(slug: ImageSlug, width: number, format: ImageFormat): string {
+function imagePath(slug: ImageSlug, width: number, format: ImageFormat): string {
   return `/images/${slug}-${width}.${getImage(slug).hash}.${format}`;
 }
 
@@ -21,12 +19,12 @@ export function srcSet(slug: ImageSlug, format: ImageFormat): string {
     .join(', ');
 }
 
-export function fallbackSrc(slug: ImageSlug): string {
+/** The widest rendition: used for the <img> fallback, structured data, and sitemaps. */
+export function largestImagePath(slug: ImageSlug, format: ImageFormat = 'webp'): string {
   const { widths } = getImage(slug);
-  return imagePath(slug, widths[widths.length - 1], 'webp');
+  return imagePath(slug, widths[widths.length - 1], format);
 }
 
-/** The widest rendition: for structured data and sitemaps, where one URL is wanted. */
-export function largestImagePath(slug: ImageSlug, format: ImageFormat = 'webp'): string {
-  return fallbackSrc(slug).replace(/\.webp$/, `.${format}`);
+export function fallbackSrc(slug: ImageSlug): string {
+  return largestImagePath(slug, 'webp');
 }

@@ -5,7 +5,7 @@ import { SmartLink } from '@/components/ui/SmartLink';
 import { site } from '@/content/site';
 import { ui } from '@/content/ui';
 
-export type ContactKey = 'phone' | 'email' | 'address' | 'hours' | 'facebook';
+type ContactKey = 'phone' | 'email' | 'address' | 'hours' | 'facebook';
 
 type ContactEntry = {
   icon: LucideIcon | typeof FacebookIcon;
@@ -64,8 +64,8 @@ type ContactListProps = {
   className?: string;
 };
 
-/** The salon's contact details as icon rows; text colour comes from the surrounding
- *  surface and links turn to the surface's accent colour on hover. */
+/** The salon's contact details as icon rows; icons and link hover states follow the
+ *  surrounding surface tone automatically. */
 export function ContactList({ items, size = 'md', className = '' }: ContactListProps) {
   const { row, icon } = SIZES[size];
 
@@ -79,7 +79,7 @@ export function ContactList({ items, size = 'md', className = '' }: ContactListP
             <Icon
               aria-hidden="true"
               strokeWidth={1.8}
-              className={`${icon} shrink-0 text-gold ${wraps ? 'mt-1' : ''}`}
+              className={`${icon} shrink-0 text-accent ${wraps ? 'mt-1' : ''}`}
             />
             {label}
             {hint && <span className="sr-only"> – {hint}</span>}
@@ -89,7 +89,7 @@ export function ContactList({ items, size = 'md', className = '' }: ContactListP
         return (
           <li key={key}>
             {href ? (
-              <SmartLink href={href} className={`${rowClass} transition-colors hover:text-accent`}>
+              <SmartLink href={href} className={`${rowClass} transition-colors hover:text-accent active:text-accent`}>
                 {content}
               </SmartLink>
             ) : (
