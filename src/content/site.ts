@@ -29,7 +29,7 @@ export const site = {
     longitude: 18.9604828,
   },
 
-  openingHoursDisplay: 'Hétfő – Péntek: 08:30 – 15:30',
+  openingHoursDisplay: 'Hétfő - Péntek: 08:30 - 15:30',
 
   openingHours: {
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
@@ -60,6 +60,10 @@ export const developer = {
   linkedin: {
     label: 'LinkedIn profil',
     href: 'https://www.linkedin.com/in/hajdu-patrik/',
+  },
+  instagram: {
+    label: 'Instagram profil',
+    href: 'https://www.instagram.com/hajdu.patrik_/',
   },
 } as const;
 
