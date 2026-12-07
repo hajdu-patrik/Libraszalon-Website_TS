@@ -536,21 +536,51 @@ async function auditCarousel(browser: Browser) {
   const page = await context.newPage();
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle', timeout: 30_000 });
 
-  const pause = page.locator('button[aria-label*="Automatikus lapozás"]');
-  if ((await pause.count()) === 0) {
-    at('nincs szuneteltetes gomb az automatikusan lapozo velemenyeken');
+  const region = page.getByRole('region', { name: 'Vélemények' });
+  await region.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+
+  if ((await page.locator('button[aria-label*="Automatikus lapozás"]').count()) > 0) {
+    at('megmaradt az automatikus lapozas gombja');
+  }
+  const next = region.getByRole('button', { name: 'Következő vélemény' });
+  const previous = region.getByRole('button', { name: 'Előző vélemény' });
+  if ((await next.count()) === 0 || (await previous.count()) === 0) {
+    at('hianyzik az elozo / kovetkezo velemeny gomb');
     await context.close();
     return;
   }
-  const before = await pause.getAttribute('aria-label');
-  await pause.focus();
-  await page.keyboard.press('Enter');
-  const after = await pause.getAttribute('aria-label');
-  if (before === after) at('a szuneteltetes gomb billentyuvel nem valt allapotot');
 
-  for (const name of ['Előző vélemény', 'Következő vélemény']) {
-    if ((await page.getByRole('button', { name }).count()) === 0) at(`hianyzik a(z) "${name}" gomb`);
+  const activeAuthor = async () =>
+    ((await region.locator('li[data-active] footer p').first().textContent()) ?? '').trim();
+  const total = await region.locator('li:not([inert])').count();
+
+  const start = await activeAuthor();
+  await page.waitForTimeout(5_000);
+  if ((await activeAuthor()) !== start) at('a velemenyek maguktol lapoznak');
+
+  const seen = new Set([start]);
+  for (let i = 0; i < total; i += 1) {
+    await next.click();
+    await page.waitForTimeout(900);
+    seen.add(await activeAuthor());
   }
+  if (seen.size !== total) at(`korbelapozva ${seen.size} velemeny latszott a(z) ${total} helyett`);
+  if ((await activeAuthor()) !== start) at('egy teljes kor utan nem az elso velemeny aktiv');
+
+  await previous.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  if ((await activeAuthor()) === start) at('az elozo gomb billentyuvel nem lapozott vissza');
+
+  const hang = await region.evaluate((el) => {
+    const track = el.querySelector('ul')!.getBoundingClientRect();
+    const [left, right] = [...el.querySelectorAll('button[aria-label$="vélemény"]')].map((b) =>
+      b.getBoundingClientRect(),
+    );
+    return left.left < track.left && left.right > track.left && right.left < track.right && right.right > track.right;
+  });
+  if (!hang) at('a nyilak nem a kartyak ket szelere lognak');
   await context.close();
 }
 

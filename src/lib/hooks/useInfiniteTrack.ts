@@ -24,27 +24,24 @@ function cardStep(track: HTMLElement): number {
   return second.getBoundingClientRect().left - first.getBoundingClientRect().left;
 }
 
+/** Where the active card's centre rests, measured from the left edge of the track: the
+ *  middle when an odd number of cards is visible, half a step left of it when even. */
+function restingCentre(track: HTMLElement): number {
+  const box = track.getBoundingClientRect();
+  const stepSize = cardStep(track);
+  const visible = stepSize > 0 ? Math.max(1, Math.round(box.width / stepSize)) : 1;
+  return box.left + box.width / 2 - (visible % 2 === 0 ? stepSize / 2 : 0);
+}
+
 type UseInfiniteTrackOptions = {
   count: number;
   regionRef: RefObject<HTMLDivElement | null>;
   trackRef: RefObject<HTMLUListElement | null>;
   reduced: boolean;
-  canAutoAdvance: boolean;
-  autoAdvanceMs: number;
   onStep?: (position: number) => void;
-  onAutoAdvance?: () => void;
 };
 
-export function useInfiniteTrack({
-  count,
-  regionRef,
-  trackRef,
-  reduced,
-  canAutoAdvance,
-  autoAdvanceMs,
-  onStep,
-  onAutoAdvance,
-}: UseInfiniteTrackOptions) {
+export function useInfiniteTrack({ count, regionRef, trackRef, reduced, onStep }: UseInfiniteTrackOptions) {
   const canLoop = count > 1;
   const indexRef = useRef(count);
   const glidingRef = useRef(false);
@@ -53,10 +50,8 @@ export function useInfiniteTrack({
 
   const [active, setActive] = useState(count);
   const [looped, setLooped] = useState(false);
-  const [restarts, setRestarts] = useState(0);
 
   const offset = looped ? 0 : count;
-  const autoAdvance = canLoop && looped && !reduced && canAutoAdvance;
 
   const enableLoop = useCallback(() => {
     if (canLoop) setLooped(true);
@@ -81,9 +76,8 @@ export function useInfiniteTrack({
       const card = track?.children[index];
       if (!track || !card) return;
 
-      const trackBox = track.getBoundingClientRect();
       const cardBox = card.getBoundingClientRect();
-      const shift = cardBox.left + cardBox.width / 2 - (trackBox.left + trackBox.width / 2);
+      const shift = cardBox.left + cardBox.width / 2 - restingCentre(track);
       const left = Math.min(track.scrollWidth - track.clientWidth, Math.max(0, track.scrollLeft + shift));
 
       indexRef.current = index;
@@ -94,7 +88,7 @@ export function useInfiniteTrack({
     [trackRef],
   );
 
-  const advance = useCallback(
+  const step = useCallback(
     (direction: 1 | -1) => {
       const track = trackRef.current;
       if (!track || !canLoop) return;
@@ -106,19 +100,9 @@ export function useInfiniteTrack({
         from += copies * count;
       }
       goTo(from + direction, reduced ? 'instant' : 'smooth');
+      onStep?.((((from + direction) % count) + count) % count);
     },
-    [canLoop, count, goTo, reduced, trackRef],
-  );
-
-  const step = useCallback(
-    (direction: 1 | -1) => {
-      if (!canLoop) return;
-      advance(direction);
-      setRestarts((value) => value + 1);
-      const position = ((indexRef.current % count) + count) % count;
-      onStep?.(position);
-    },
-    [advance, canLoop, count, onStep],
+    [canLoop, count, goTo, onStep, reduced, trackRef],
   );
 
   useLayoutEffect(() => {
@@ -143,9 +127,8 @@ export function useInfiniteTrack({
       const stepSize = cardStep(track);
       if (stepSize <= 0) return;
 
-      const trackBox = track.getBoundingClientRect();
       const first = track.children[0].getBoundingClientRect();
-      const shift = trackBox.left + trackBox.width / 2 - (first.left + first.width / 2);
+      const shift = restingCentre(track) - (first.left + first.width / 2);
       const nearest =
         offset + Math.min(track.children.length - 1, Math.max(0, Math.round(shift / stepSize)));
 
@@ -202,18 +185,8 @@ export function useInfiniteTrack({
       track.removeEventListener('scrollend', settle);
       resizeObserver?.disconnect();
     };
+
   }, [canLoop, count, goTo, looped, offset, trackRef]);
-
-  useEffect(() => {
-    if (!autoAdvance) return;
-
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
-      advance(1);
-      onAutoAdvance?.();
-    }, autoAdvanceMs);
-    return () => window.clearInterval(id);
-  }, [advance, autoAdvance, autoAdvanceMs, onAutoAdvance, restarts]);
 
   const goBy = useCallback(
     (direction: 1 | -1) => {

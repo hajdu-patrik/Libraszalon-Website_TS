@@ -16,8 +16,6 @@ export const ui = {
     region: 'Vélemények',
     previous: 'Előző vélemény',
     next: 'Következő vélemény',
-    pause: 'Automatikus lapozás szüneteltetése',
-    play: 'Automatikus lapozás indítása',
     expand: 'Tovább',
     collapse: 'Kevesebb',
   },
