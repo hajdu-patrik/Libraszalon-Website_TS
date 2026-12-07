@@ -82,7 +82,7 @@ export function ContactList({ items, size = 'md', className = '' }: ContactListP
               className={`${icon} shrink-0 text-accent ${wraps ? 'mt-1' : ''}`}
             />
             {label}
-            {hint && <span className="sr-only"> – {hint}</span>}
+            {hint && <span className="sr-only">, {hint}</span>}
           </>
         );
 

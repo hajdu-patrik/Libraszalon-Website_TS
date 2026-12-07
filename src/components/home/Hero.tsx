@@ -59,7 +59,7 @@ export function Hero() {
                 <span className="font-semibold text-cream-text">
                   {reviewStats.average.toLocaleString('hu-HU')} / 5
                 </span>{' '}
-                — {home.hero.ratingSuffix}
+                · {home.hero.ratingSuffix}
               </p>
             </div>
           )}
