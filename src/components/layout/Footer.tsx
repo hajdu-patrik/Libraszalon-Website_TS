@@ -74,14 +74,14 @@ export function Footer() {
             </AppLink>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="mr-1 text-subtle">{developer.heading}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="mr-1 w-full text-subtle min-[23rem]:w-auto">{developer.heading}</span>
             {DEVELOPER_LINKS.map(({ href, label, Icon }) => (
               <SmartLink
                 key={href}
                 href={href}
                 title={label}
-                className="inline-flex size-11 items-center justify-center rounded-full border border-cream-text/35 text-gold transition-colors hover:border-gold hover:bg-gold/10 active:scale-95"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-cream-text/35 text-gold transition-colors hover:border-gold hover:bg-gold/10 active:scale-95"
               >
                 <Icon className="size-5" />
                 <span className="sr-only">{label}</span>
