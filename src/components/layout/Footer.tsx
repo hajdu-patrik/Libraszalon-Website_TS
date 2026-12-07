@@ -1,5 +1,5 @@
 import { AppLink } from '@/components/ui/AppLink';
-import { GitHubIcon, LinkedInIcon } from '@/components/ui/BrandIcons';
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from '@/components/ui/BrandIcons';
 import { ContactList } from '@/components/ui/ContactList';
 import { CurrentYear } from '@/components/ui/CurrentYear';
 import { SmartLink } from '@/components/ui/SmartLink';
@@ -10,6 +10,7 @@ import { ui } from '@/content/ui';
 const DEVELOPER_LINKS = [
   { ...developer.github, Icon: GitHubIcon },
   { ...developer.linkedin, Icon: LinkedInIcon },
+  { ...developer.instagram, Icon: InstagramIcon },
 ];
 
 /** Brand, page links and contact details stack cleanly on phones and sit side by side
