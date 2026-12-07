@@ -97,7 +97,7 @@ export function appendFactsSection(doc: MarkdownBuilder): void {
     `E-mail: ${site.email}`,
     `Nyitvatartás: ${site.openingHoursDisplay}`,
     `Időpontfoglalás: telefonon. ${booking.callBody}`,
-    `Parkolás: ${parking.title} — ${parking.body}`,
+    `Parkolás: ${parking.title} ${parking.body}`,
     `Tömegközlekedés: ${transit.body}`,
     `Fizetés: ${site.payment.summary}`,
     `Nyelv: ${site.languageName} (${site.bcp47})`,
@@ -134,7 +134,7 @@ function appendAboutDetails(doc: MarkdownBuilder): void {
   doc
     .heading(2, `${about.title}: ${about.name}, ${site.ownerTitle}`)
     .paragraph(about.intro)
-    .blockquote(`${about.quote.text} — ${about.quote.attribution}`)
+    .blockquote(`${about.quote.text} (${about.quote.attribution})`)
     .paragraph(about.balance)
     .paragraph(about.closing);
 }
@@ -204,12 +204,12 @@ export const PAGE_MARKDOWN_STRATEGIES: Record<PageKey, (doc: MarkdownBuilder) =>
     ]);
   },
   about(doc) {
-    doc.h1(`${about.title} — ${site.legalName}`).blockquote(pageSeo.about.description);
+    doc.h1(`${about.title} | ${site.legalName}`).blockquote(pageSeo.about.description);
     appendAboutDetails(doc);
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.about.path)}`);
   },
   prices(doc) {
-    doc.h1(`${pageSeo.prices.title} — ${site.legalName}`).blockquote(pageSeo.prices.description);
+    doc.h1(`${pageSeo.prices.title} | ${site.legalName}`).blockquote(pageSeo.prices.description);
     appendNoticeSection(doc);
     appendPricesSection(doc);
     doc.paragraph(
@@ -218,23 +218,23 @@ export const PAGE_MARKDOWN_STRATEGIES: Record<PageKey, (doc: MarkdownBuilder) =>
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.prices.path)}`);
   },
   firstMassage(doc) {
-    doc.h1(`${firstMassage.title} — ${site.legalName}`).blockquote(pageSeo.firstMassage.description);
+    doc.h1(`${firstMassage.title} | ${site.legalName}`).blockquote(pageSeo.firstMassage.description);
     appendFirstMassageDetails(doc);
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.firstMassage.path)}`);
   },
   houseRules(doc) {
-    doc.h1(`${pageSeo.houseRules.title} — ${site.legalName}`).blockquote(pageSeo.houseRules.description);
+    doc.h1(`${pageSeo.houseRules.title} | ${site.legalName}`).blockquote(pageSeo.houseRules.description);
     appendHouseRulesDetails(doc);
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.houseRules.path)}`);
   },
   contact(doc) {
-    doc.h1(`${contact.title} — ${site.legalName}`).blockquote(pageSeo.contact.description);
+    doc.h1(`${contact.title} | ${site.legalName}`).blockquote(pageSeo.contact.description);
     appendNoticeSection(doc);
     appendContactDetails(doc);
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.contact.path)}`);
   },
   privacy(doc) {
-    doc.h1(`${privacy.title} — ${site.legalName}`).blockquote(pageSeo.privacy.description);
+    doc.h1(`${privacy.title} | ${site.legalName}`).blockquote(pageSeo.privacy.description);
     appendPrivacyDetails(doc);
     doc.paragraph(`Forrás oldal: ${absoluteUrl(pageSeo.privacy.path)}`);
   },
@@ -281,7 +281,7 @@ export function renderMarkdownPage(pathname: string): MarkdownPageResult {
   }
 
   const doc = new MarkdownBuilder()
-    .h1('404 — A keresett oldal nem található / Page Not Found')
+    .h1('404: A keresett oldal nem található / Page Not Found')
     .paragraph(
       `A megadott útvonal (\`${pathname}\`) nem létezik a ${site.legalName} (${site.url}) weboldalán. ` +
         `The requested path (\`${pathname}\`) was not found on ${site.url}.`,

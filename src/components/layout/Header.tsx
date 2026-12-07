@@ -24,7 +24,7 @@ export function Header() {
         <div className="container-page flex items-center justify-between gap-4 py-2.5 sm:py-3">
           <AppLink
             href={homeItem.href}
-            aria-label={`${site.legalName} — ${homeItem.label}`}
+            aria-label={`${site.legalName}, ${homeItem.label}`}
             className="flex min-h-11 shrink-0 items-center"
           >
             <Picture

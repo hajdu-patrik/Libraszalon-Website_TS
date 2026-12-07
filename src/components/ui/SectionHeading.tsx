@@ -11,7 +11,7 @@ type SectionHeadingProps = {
   className?: string;
 };
 
-/** Eyebrow, h2 and gold rule — the heading block every section opens with. Colours come
+/** Eyebrow, h2 and gold rule: the heading block every section opens with. Colours come
  *  from the section's tone, so the same block works on light and dark sections. */
 export function SectionHeading({
   title,
