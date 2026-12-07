@@ -7,11 +7,6 @@ import type { Review } from '@/content/reviews';
 import { useIsOverflowing } from '@/lib/hooks/useIsOverflowing';
 import { ui } from '@/content/ui';
 
-type ReviewCardProps = {
-  review: Review;
-  onExpandedChange?: (expanded: boolean) => void;
-};
-
 const CARD_CLASS = 'card card-interactive flex h-full w-full flex-col';
 const TEXT_CLASS = 'mt-4 text-ui leading-relaxed whitespace-pre-line text-subtle';
 
@@ -41,17 +36,11 @@ export function ReviewCardCopy({ review }: { review: Review }) {
   );
 }
 
-export function ReviewCard({ review, onExpandedChange }: ReviewCardProps) {
+export function ReviewCard({ review }: { review: Review }) {
   const textId = useId();
   const textRef = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const clamped = useIsOverflowing(textRef, expanded);
-
-  const toggle = () => {
-    const next = !expanded;
-    setExpanded(next);
-    onExpandedChange?.(next);
-  };
 
   return (
     <article className={CARD_CLASS}>
@@ -68,7 +57,7 @@ export function ReviewCard({ review, onExpandedChange }: ReviewCardProps) {
       {(clamped || expanded) && (
         <button
           type="button"
-          onClick={toggle}
+          onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           aria-controls={textId}
           className="mt-2 inline-flex min-h-11 min-w-11 items-center self-start link-arrow text-meta"
