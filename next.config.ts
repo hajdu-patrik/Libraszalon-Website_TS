@@ -18,8 +18,9 @@ export default function nextConfig(phase: string): NextConfig {
     poweredByHeader: false,
     /* Pre-generated AVIF/WebP sets live in public/images/ (npm run assets). */
     images: { unoptimized: true },
-    /* Don't write AGENTS.md / CLAUDE.md into the repo on `next dev`. */
+    /* Don't write AGENTS.md / CLAUDE.md into the repo on `next dev`; since 16.5 this takes both switches. */
     agentRules: false,
+    experimental: { agentUpgrade: false },
 
     async redirects() {
       return [
